@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiplying Numbers with Exponents Quiz</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --success: #16a34a;
+      --success-light: #f0fdf4;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .control-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .toggle-btn {
+      padding: 7px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .toggle-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .score-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .prompt-text {
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .expression-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 16px;
+      margin-bottom: 22px;
+      font-size: 1.55rem;
+      font-weight: 600;
+    }
+
+    .factor-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 1.45rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
+    }
+
+    .factor-btn:hover {
+      background: var(--primary-light);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+    }
+
+    .factor-hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: -14px;
+      margin-bottom: 18px;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      font-size: 0.85em;
+      line-height: 1.1;
+    }
+
+    .frac-num {
+      border-bottom: 2px solid currentColor;
+      padding: 0 4px 2px;
+    }
+
+    .frac-den {
+      padding: 2px 4px 0;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.12rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      font-size: 0.88rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-light);
+      color: #14532d;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .option-btn.incorrect {
+      border-color: var(--danger);
+      background: var(--danger-light);
+      color: #7f1d1d;
+    }
+
+    .option-btn.incorrect .option-letter {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .feedback-box {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.correct {
+      background: var(--success-light);
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+
+    .feedback-box.incorrect {
+      background: var(--danger-light);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .nav-btn {
+      padding: 14px 20px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--text-muted);
+    }
+
+    .nav-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .nav-btn.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .bottom-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .action-btn {
+      flex: 1;
+      min-width: 180px;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .action-btn:hover {
+      background: #e2e8f0;
+    }
+
+    /* Modal Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+      animation: popIn 0.15s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .rep-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .rep-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rep-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .rep-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-close-btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .modal-close-btn:hover {
+      background: var(--primary-hover);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Multiplying Numbers with Exponents</h1>
+      <p>10-Question Interactive Quiz &bull; Exponents from &minus;4 to +4</p>
+    </header>
+
+    <div class="controls-panel">
+      <div class="control-row">
+        <span class="control-label">Factor Display Mode</span>
+        <div class="btn-group" id="modeButtons">
+          <button class="toggle-btn" data-mode="exponent">Both Exponents</button>
+          <button class="toggle-btn" data-mode="decimal">One Decimal</button>
+          <button class="toggle-btn" data-mode="fraction">One Fraction</button>
+          <button class="toggle-btn active" data-mode="random">Random</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span class="control-label">Max Significant Figures</span>
+        <div class="btn-group" id="sigFigButtons">
+          <button class="toggle-btn" data-sig="1">1 Sig Fig</button>
+          <button class="toggle-btn" data-sig="2">2 Sig Figs</button>
+          <button class="toggle-btn active" data-sig="3">3 Sig Figs</button>
+          <button class="toggle-btn" data-sig="4">4 Sig Figs</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="quiz-card">
+      <div class="quiz-header">
+        <span id="questionProgress">Question 1 of 10</span>
+        <span class="score-badge" id="scoreDisplay">Score: 0 / 10</span>
+      </div>
+
+      <p class="prompt-text">Multiply the two numbers and express the product in scientific notation:</p>
+
+      <div class="expression-box" id="expressionBox"></div>
+      <div class="factor-hint">Tip: Click either factor above to inspect its exponent, decimal, and fraction forms.</div>
+
+      <div class="options-list" id="optionsList"></div>
+
+      <div class="feedback-box" id="feedbackBox"></div>
+
+      <div class="nav-row">
+        <button class="nav-btn" id="lastBtn">Last</button>
+        <button class="nav-btn primary" id="nextBtn">Next</button>
+      </div>
+
+      <div class="bottom-actions">
+        <button class="action-btn" id="regenQuestionBtn">Regenerate Question</button>
+        <button class="action-btn" id="newQuizBtn">Create New Quiz &amp; Start Fresh</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Factor Inspection Modal -->
+  <div class="modal-backdrop" id="factorModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modalTitle">Factor Representations</h2>
+      <div class="rep-grid">
+        <div class="rep-item">
+          <span class="rep-label">Exponent Form</span>
+          <span class="rep-value" id="modalExpVal"></span>
+        </div>
+        <div class="rep-item">
+          <span class="rep-label">Decimal Form</span>
+          <span class="rep-value" id="modalDecVal"></span>
+        </div>
+        <div class="rep-item">
+          <span class="rep-label">Fraction Form (Unsimplified)</span>
+          <span class="rep-value" id="modalFracVal"></span>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="closeModalBtn">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_QUESTIONS = 10;
+    const LETTERS = ["A", "B", "C", "D", "E"];
+
+    let state = {
+      displayMode: "random", // "exponent" | "decimal" | "fraction" | "random"
+      maxSigFigs: 3,         // 1..4
+      currentIndex: 0,
+      questions: []
+    };
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateFactor(maxSig) {
+      const sigFigs = randInt(1, maxSig);
+      const scale = Math.pow(10, sigFigs - 1);
+      const minInt = 1 * scale;
+      const maxInt = 10 * scale - 1;
+      const coeffInt = randInt(minInt, maxInt);
+      const coeffStr = (coeffInt / scale).toFixed(sigFigs - 1);
+      const exp = randInt(-4, 4);
+      return {
+        coeffInt,
+        coeffStr,
+        sigFigs,
+        exp
+      };
+    }
+
+    function formatExponentHTML(coeffStr, exp) {
+      return `${coeffStr} &times; 10<sup>${exp}</sup>`;
+    }
+
+    function factorToDecimalString(factor) {
+      // Exact decimal string without floating-point drift
+      const digits = String(factor.coeffInt);
+      const decShift = factor.exp - (factor.sigFigs - 1);
+      if (decShift >= 0) {
+        return digits + "0".repeat(decShift);
+      } else {
+        const pos = digits.length + decShift;
+        if (pos > 0) {
+          return digits.slice(0, pos) + "." + digits.slice(pos);
+        } else {
+          return "0." + "0".repeat(-pos) + digits;
+        }
+      }
+    }
+
+    function factorToUnsimplifiedFractionHTML(factor) {
+      // value = coeffInt * 10^(exp - (sigFigs - 1))
+      const netPower = factor.exp - (factor.sigFigs - 1);
+      if (netPower >= 0) {
+        const numerator = String(factor.coeffInt) + "0".repeat(netPower);
+        return `<span class="frac"><span class="frac-num">${numerator}</span><span class="frac-den">1</span></span>`;
+      } else {
+        const denominator = "1" + "0".repeat(-netPower);
+        return `<span class="frac"><span class="frac-num">${factor.coeffInt}</span><span class="frac-den">${denominator}</span></span>`;
+      }
+    }
+
+    function createQuestion(maxSig) {
+      const f1 = generateFactor(maxSig);
+      const f2 = generateFactor(maxSig);
+
+      const targetSigFigs = Math.min(f1.sigFigs, f2.sigFigs);
+      const exactMantissa = (f1.coeffInt / Math.pow(10, f1.sigFigs - 1)) *
+                            (f2.coeffInt / Math.pow(10, f2.sigFigs - 1));
+      let rawExp = f1.exp + f2.exp;
+      let normMantissa = exactMantissa;
+      if (normMantissa >= 10) {
+        normMantissa /= 10;
+        rawExp += 1;
+      }
+
+      // Round mantissa to targetSigFigs
+      const factor10 = Math.pow(10, targetSigFigs - 1);
+      let roundedMantissa = Math.round(normMantissa * factor10) / factor10;
+      let finalExp = rawExp;
+      if (roundedMantissa >= 10) {
+        roundedMantissa /= 10;
+        finalExp += 1;
+      }
+
+      const correctCoeff = roundedMantissa.toFixed(targetSigFigs - 1);
+      const correctHTML = formatExponentHTML(correctCoeff, finalExp);
+
+      // Build 4 distinct distractors
+      const distractors = new Set();
+      const candidateGenerators = [
+        () => formatExponentHTML(correctCoeff, finalExp + 1),
+        () => formatExponentHTML(correctCoeff, finalExp - 1),
+        () => formatExponentHTML(correctCoeff, f1.exp * f2.exp),
+        () => formatExponentHTML(correctCoeff, f1.exp - f2.exp),
+        () => formatExponentHTML(correctCoeff, -finalExp),
+        () => {
+          const wrongSig = targetSigFigs === 1 ? 2 : 1;
+          return formatExponentHTML(roundedMantissa.toFixed(wrongSig - 1), finalExp);
+        },
+        () => {
+          const altCoeff = Math.min(9.9, Math.max(1.0, roundedMantissa + 1.0)).toFixed(targetSigFigs - 1);
+          return formatExponentHTML(altCoeff, finalExp);
+        },
+        () => {
+          const altCoeff = Math.max(1.1, roundedMantissa - 0.5).toFixed(targetSigFigs - 1);
+          return formatExponentHTML(altCoeff, finalExp + 1);
+        }
+      ];
+
+      for (const gen of candidateGenerators) {
+        if (distractors.size >= 4) break;
+        const cand = gen();
+        if (cand !== correctHTML) {
+          distractors.add(cand);
+        }
+      }
+
+      let offset = 2;
+      while (distractors.size < 4) {
+        const fallback = formatExponentHTML(correctCoeff, finalExp + offset);
+        if (fallback !== correctHTML) distractors.add(fallback);
+        offset = offset > 0 ? -offset : -offset + 1;
+      }
+
+      const options = [
+        { html: correctHTML, isCorrect: true },
+        ...Array.from(distractors).map(html => ({ html, isCorrect: false }))
+      ];
+
+      // Shuffle options
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+
+      // Per-question random format choice & which factor gets transformed
+      const modes = ["exponent", "decimal", "fraction"];
+      const randomModeChoice = modes[randInt(0, modes.length - 1)];
+      const transformedFactorIndex = randInt(0, 1);
+
+      return {
+        factors: [f1, f2],
+        options,
+        selectedOptionIndex: null,
+        randomModeChoice,
+        transformedFactorIndex,
+        targetSigFigs
+      };
+    }
+
+    function initQuiz() {
+      state.questions = Array.from({ length: TOTAL_QUESTIONS }, () =>
+        createQuestion(state.maxSigFigs)
+      );
+      state.currentIndex = 0;
+      render();
+    }
+
+    function getEffectiveMode(question) {
+      return state.displayMode === "random"
+        ? question.randomModeChoice
+        : state.displayMode;
+    }
+
+    function renderFactorDisplay(factor, idx, question) {
+      const mode = getEffectiveMode(question);
+      if (mode === "exponent" || idx !== question.transformedFactorIndex) {
+        return formatExponentHTML(factor.coeffStr, factor.exp);
+      }
+      if (mode === "decimal") {
+        return factorToDecimalString(factor);
+      }
+      if (mode === "fraction") {
+        return factorToUnsimplifiedFractionHTML(factor);
+      }
+      return formatExponentHTML(factor.coeffStr, factor.exp);
+    }
+
+    function render() {
+      const q = state.questions[state.currentIndex];
+
+      // Header progress & score
+      document.getElementById("questionProgress").textContent =
+        `Question ${state.currentIndex + 1} of ${TOTAL_QUESTIONS}`;
+
+      const score = state.questions.reduce(
+        (acc, item) =>
+          acc + (item.selectedOptionIndex !== null && item.options[item.selectedOptionIndex].isCorrect ? 1 : 0),
+        0
+      );
+      document.getElementById("scoreDisplay").textContent = `Score: ${score} / ${TOTAL_QUESTIONS}`;
+
+      // Expression with clickable factors
+      const exprBox = document.getElementById("expressionBox");
+      exprBox.innerHTML = "";
+
+      const btn1 = document.createElement("button");
+      btn1.type = "button";
+      btn1.className = "factor-btn";
+      btn1.innerHTML = renderFactorDisplay(q.factors[0], 0, q);
+      btn1.title = "Click to inspect first factor";
+      btn1.addEventListener("click", () => openFactorModal(q.factors[0]));
+
+      const timesSpan = document.createElement("span");
+      timesSpan.innerHTML = "&times;";
+
+      const btn2 = document.createElement("button");
+      btn2.type = "button";
+      btn2.className = "factor-btn";
+      btn2.innerHTML = renderFactorDisplay(q.factors[1], 1, q);
+      btn2.title = "Click to inspect second factor";
+      btn2.addEventListener("click", () => openFactorModal(q.factors[1]));
+
+      exprBox.appendChild(btn1);
+      exprBox.appendChild(timesSpan);
+      exprBox.appendChild(btn2);
+
+      // Options
+      const optionsList = document.getElementById("optionsList");
+      optionsList.innerHTML = "";
+      const answered = q.selectedOptionIndex !== null;
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.disabled = answered;
+
+        if (answered) {
+          if (opt.isCorrect) {
+            btn.classList.add("correct");
+          } else if (idx === q.selectedOptionIndex) {
+            btn.classList.add("incorrect");
+          }
+        }
+
+        btn.innerHTML = `
+          <span class="option-letter">${LETTERS[idx]}</span>
+          <span>${opt.html}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          q.selectedOptionIndex = idx;
+          render();
+        });
+
+        optionsList.appendChild(btn);
+      });
+
+      // Feedback
+      const feedbackBox = document.getElementById("feedbackBox");
+      if (answered) {
+        const chosen = q.options[q.selectedOptionIndex];
+        const correctOpt = q.options.find(o => o.isCorrect);
+        feedbackBox.className = `feedback-box show ${chosen.isCorrect ? "correct" : "incorrect"}`;
+        if (chosen.isCorrect) {
+          feedbackBox.innerHTML = `Correct! Rounded to ${q.targetSigFigs} significant figure${q.targetSigFigs > 1 ? "s" : ""}, the product is <strong>${correctOpt.html}</strong>.`;
+        } else {
+          feedbackBox.innerHTML = `Not quite. Multiply the coefficients, add the exponents, and round to ${q.targetSigFigs} significant figure${q.targetSigFigs > 1 ? "s" : ""}: <strong>${correctOpt.html}</strong>.`;
+        }
+      } else {
+        feedbackBox.className = "feedback-box";
+        feedbackBox.innerHTML = "";
+      }
+
+      // Navigation buttons
+      document.getElementById("lastBtn").disabled = state.currentIndex === 0;
+      document.getElementById("nextBtn").disabled = state.currentIndex === TOTAL_QUESTIONS - 1;
+    }
+
+    function openFactorModal(factor) {
+      document.getElementById("modalExpVal").innerHTML = formatExponentHTML(factor.coeffStr, factor.exp);
+      document.getElementById("modalDecVal").textContent = factorToDecimalString(factor);
+      document.getElementById("modalFracVal").innerHTML = factorToUnsimplifiedFractionHTML(factor);
+      document.getElementById("factorModal").classList.add("open");
+    }
+
+    function closeFactorModal() {
+      document.getElementById("factorModal").classList.remove("open");
+    }
+
+    // Event listeners for Display Mode buttons
+    document.getElementById("modeButtons").addEventListener("click", (e) => {
+      const btn = e.target.closest(".toggle-btn");
+      if (!btn) return;
+      state.displayMode = btn.dataset.mode;
+      document.querySelectorAll("#modeButtons .toggle-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    });
+
+    // Event listeners for Max Sig Figs buttons
+    document.getElementById("sigFigButtons").addEventListener("click", (e) => {
+      const btn = e.target.closest(".toggle-btn");
+      if (!btn) return;
+      state.maxSigFigs = Number(btn.dataset.sig);
+      document.querySelectorAll("#sigFigButtons .toggle-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      // Regenerate all questions with the new max significant figures
+      state.questions = Array.from({ length: TOTAL_QUESTIONS }, () =>
+        createQuestion(state.maxSigFigs)
+      );
+      render();
+    });
+
+    // Navigation
+    document.getElementById("lastBtn").addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        render();
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (state.currentIndex < TOTAL_QUESTIONS - 1) {
+        state.currentIndex++;
+        render();
+      }
+    });
+
+    // Bottom buttons
+    document.getElementById("regenQuestionBtn").addEventListener("click", () => {
+      state.questions[state.currentIndex] = createQuestion(state.maxSigFigs);
+      render();
+    });
+
+    document.getElementById("newQuizBtn").addEventListener("click", () => {
+      initQuiz();
+    });
+
+    // Modal close events
+    document.getElementById("closeModalBtn").addEventListener("click", closeFactorModal);
+    document.getElementById("factorModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeFactorModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeFactorModal();
+    });
+
+    // Start
+    initQuiz();
+  </script>
+</body>
+</html>

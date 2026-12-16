@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiplying Numbers with Exponents</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --radius: 14px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      max-width: 640px;
+      width: 100%;
+      padding: 36px 32px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 26px;
+    }
+
+    .features {
+      text-align: left;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 28px;
+    }
+
+    .features h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .features ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.95rem;
+    }
+
+    .features li::before {
+      content: "✓";
+      color: var(--primary);
+      font-weight: 700;
+      margin-right: 10px;
+    }
+
+    .launch-btn {
+      display: inline-block;
+      width: 100%;
+      padding: 15px 24px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1.08rem;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 10px;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .launch-btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .footer-note code {
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">Interactive Math Practice</span>
+    <h1>Multiplying Numbers with Exponents</h1>
+    <p class="subtitle">
+      Practice scientific notation multiplication with exponents from &minus;4 to +4, customizable significant figures, and interactive factor inspection.
+    </p>
+
+    <section class="features">
+      <h2>Quiz Highlights</h2>
+      <ul>
+        <li>10 multiple-choice questions with 5 answer options each</li>
+        <li>Switch between Random, Exponent, Decimal, and Fraction display modes</li>
+        <li>Adjustable maximum significant figures (1 to 4) across all questions</li>
+        <li>Click any factor to view its exponent, decimal, and unsimplified fraction forms</li>
+      </ul>
+    </section>
+
+    <a href="multiply-exponents.html" class="launch-btn">Start Interactive Quiz &rarr;</a>
+
+    <p class="footer-note">
+      GitHub Pages Entry Point &bull; Links directly to <code>multiply-exponents.html</code>
+    </p>
+  </main>
+</body>
+</html>
