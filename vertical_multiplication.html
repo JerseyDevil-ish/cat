@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertical Multiplication Step-by-Step Animation</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card-bg: #ffffff;
+    --border: #dce2ec;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-light: #eff6ff;
+    --accent: #f59e0b;
+    --accent-light: #fef3c7;
+    --success: #10b981;
+    --success-light: #d1fae5;
+    --carry-color: #dc2626;
+    --carry-light: #fee2e2;
+    --text: #1e293b;
+    --muted: #64748b;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 20px;
+  }
+
+  .app-header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .app-header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .main-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .left-col, .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .section-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Section 1: Steps */
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .step-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--muted);
+    transition: all 0.2s ease;
+  }
+
+  .step-pill .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .step-pill.active {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: translateX(3px);
+  }
+
+  .step-pill.active .num {
+    background: var(--primary);
+    color: #ffffff;
+  }
+
+  /* Section 2: Step Arithmetic */
+  .arith-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    min-height: 112px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .arith-status {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .arith-main {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 6px 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .arith-sub {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .step-counter {
+    margin-top: 10px;
+    text-align: right;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* Section 3: Multiplication Workspace */
+  .workspace-container {
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #fafbfc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 24px;
+    overflow-x: auto;
+  }
+
+  .mult-grid {
+    display: inline-grid;
+    gap: 4px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 1.75rem;
+    font-weight: 700;
+    align-items: center;
+    justify-items: center;
+    user-select: none;
+  }
+
+  .cell {
+    width: 42px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: all 0.25s ease;
+    position: relative;
+  }
+
+  .cell.carry-cell {
+    height: 30px;
+    font-size: 1.05rem;
+    color: var(--carry-color);
+  }
+
+  .cell.carry-add-cell {
+    height: 28px;
+    font-size: 0.98rem;
+    color: #7c3aed;
+  }
+
+  .cell.highlight-top {
+    background: var(--primary-light);
+    color: var(--primary);
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+
+  .cell.highlight-bottom {
+    background: var(--accent-light);
+    color: #b45309;
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  .cell.highlight-col {
+    background: #f3e8ff;
+    color: #6d28d9;
+    box-shadow: inset 0 0 0 2px #8b5cf6;
+  }
+
+  .cell.highlight-result {
+    background: var(--success-light);
+    color: #047857;
+    box-shadow: inset 0 0 0 2px var(--success);
+    transform: scale(1.06);
+  }
+
+  .cell.highlight-carry {
+    background: var(--carry-light);
+    color: var(--carry-color);
+    box-shadow: inset 0 0 0 2px var(--carry-color);
+    transform: scale(1.08);
+  }
+
+  .cell.placeholder-zero {
+    color: #94a3b8;
+  }
+
+  .grid-line {
+    height: 3px;
+    background: var(--text);
+    width: 100%;
+    border-radius: 2px;
+    margin: 4px 0;
+  }
+
+  /* Section 4: Result & Controls */
+  .equation-banner {
+    background: var(--primary-light);
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 12px 16px;
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 9px 14px;
+    border-radius: 8px;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  button.primary-btn {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+
+  button.primary-btn:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+
+  /* Section 5: Speed & Digit Settings */
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .slider-header span.val {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  /* Section 6: Problem Constraints */
+  .constraints-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    background: #f8fafc;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .checkbox-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  /* Section 7: Custom Problem Input */
+  .custom-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 160px;
+  }
+
+  .input-group label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .input-group input[type="number"] {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+    outline: none;
+  }
+
+  .input-group input[type="number"]:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  .error-msg {
+    color: var(--carry-color);
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-top: 8px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>Vertical Multiplication Step-by-Step Animation</h1>
+</div>
+
+<div class="main-grid">
+  <!-- LEFT COLUMN -->
+  <div class="left-col">
+    <!-- Section 1 -->
+    <div class="card">
+      <div class="section-label">Section 1 &bull; Multiplication Steps</div>
+      <div class="steps-list">
+        <div class="step-pill" id="pill-1"><span class="num">1</span> Multiply</div>
+        <div class="step-pill" id="pill-2"><span class="num">2</span> Carry</div>
+        <div class="step-pill" id="pill-3"><span class="num">3</span> Shift / Placeholder Zero</div>
+        <div class="step-pill" id="pill-4"><span class="num">4</span> Add Partial Products</div>
+      </div>
+    </div>
+
+    <!-- Section 2 -->
+    <div class="card">
+      <div class="section-label">Section 2 &bull; Step Arithmetic</div>
+      <div class="arith-box">
+        <div class="arith-status" id="arith-status">Ready</div>
+        <div class="arith-main" id="arith-main">Press Solve</div>
+        <div class="arith-sub" id="arith-sub">Watch each step of vertical multiplication animate on the right.</div>
+      </div>
+      <div class="step-counter" id="step-counter">Step 0 of 0</div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="right-col">
+    <!-- Section 3 -->
+    <div class="card">
+      <div class="section-label">Section 3 &bull; Multiplication Workspace</div>
+      <div class="workspace-container" id="workspace"></div>
+    </div>
+
+    <!-- Section 4 -->
+    <div class="card">
+      <div class="section-label">Section 4 &bull; Result &amp; Controls</div>
+      <div class="equation-banner" id="equation-banner">Multiplicand &times; Multiplier = Product</div>
+      <div class="controls-row">
+        <button class="primary-btn" id="btn-solve">&#9654; Solve</button>
+        <button id="btn-rw">&#9194; RW</button>
+        <button id="btn-fw">&#9193; FW</button>
+        <button id="btn-reset">&#8634; Reset</button>
+        <button id="btn-new">&#10024; New Problem</button>
+      </div>
+    </div>
+
+    <!-- Section 5 -->
+    <div class="card">
+      <div class="section-label">Section 5 &bull; Speed &amp; Digit Settings</div>
+      <div class="settings-grid">
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Animation Speed</span>
+            <span class="val" id="speed-val">1.00x</span>
+          </div>
+          <input type="range" id="speed-slider" min="0.25" max="3.0" step="0.25" value="1.0">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Multiplicand Digits</span>
+            <span class="val" id="top-digits-val">3</span>
+          </div>
+          <input type="range" id="top-digits-slider" min="1" max="4" step="1" value="3">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Multiplier Digits</span>
+            <span class="val" id="bot-digits-val">2</span>
+          </div>
+          <input type="range" id="bot-digits-slider" min="1" max="3" step="1" value="2">
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 6 -->
+    <div class="card">
+      <div class="section-label">Section 6 &bull; Problem Constraints</div>
+      <div class="constraints-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="chk-zeros">
+          Include Zeros in Factors
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="chk-carries" checked>
+          Require Carrying
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="chk-decimals">
+          Include Decimals
+        </label>
+      </div>
+    </div>
+
+    <!-- Section 7 -->
+    <div class="card">
+      <div class="section-label">Section 7 &bull; Custom Problem Input</div>
+      <div class="custom-row">
+        <div class="input-group">
+          <label for="custom-top">Custom Multiplicand (1 to 9999)</label>
+          <input type="number" id="custom-top" min="1" max="9999" placeholder="e.g. 346">
+        </div>
+        <div class="input-group">
+          <label for="custom-bot">Custom Multiplier (1 to 999)</label>
+          <input type="number" id="custom-bot" min="1" max="999" placeholder="e.g. 27">
+        </div>
+        <button class="primary-btn" id="btn-apply">Apply Custom Values</button>
+      </div>
+      <div class="error-msg" id="custom-error">Please enter valid positive numbers within the allowed range.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let state = {
+    topNum: 346,
+    botNum: 27,
+    topDecimals: 0,
+    botDecimals: 0,
+    steps: [],
+    currentStepIndex: -1,
+    isPlaying: false,
+    timerId: null,
+    speed: 1.0
+  };
+
+  const elWorkspace = document.getElementById("workspace");
+  const elEquation = document.getElementById("equation-banner");
+  const elArithStatus = document.getElementById("arith-status");
+  const elArithMain = document.getElementById("arith-main");
+  const elArithSub = document.getElementById("arith-sub");
+  const elStepCounter = document.getElementById("step-counter");
+
+  const btnSolve = document.getElementById("btn-solve");
+  const btnRw = document.getElementById("btn-rw");
+  const btnFw = document.getElementById("btn-fw");
+  const btnReset = document.getElementById("btn-reset");
+  const btnNew = document.getElementById("btn-new");
+  const btnApply = document.getElementById("btn-apply");
+
+  const speedSlider = document.getElementById("speed-slider");
+  const speedVal = document.getElementById("speed-val");
+  const topDigitsSlider = document.getElementById("top-digits-slider");
+  const topDigitsVal = document.getElementById("top-digits-val");
+  const botDigitsSlider = document.getElementById("bot-digits-slider");
+  const botDigitsVal = document.getElementById("bot-digits-val");
+
+  const chkZeros = document.getElementById("chk-zeros");
+  const chkCarries = document.getElementById("chk-carries");
+  const chkDecimals = document.getElementById("chk-decimals");
+
+  const customTopInput = document.getElementById("custom-top");
+  const customBotInput = document.getElementById("custom-bot");
+  const customError = document.getElementById("custom-error");
+
+  function formatWithDecimal(intVal, decPlaces) {
+    if (decPlaces === 0) return String(intVal);
+    let str = String(intVal).padStart(decPlaces + 1, "0");
+    let idx = str.length - decPlaces;
+    return str.slice(0, idx) + "." + str.slice(idx);
+  }
+
+  function buildSteps(topInt, botInt, topDec, botDec) {
+    const topStr = String(topInt);
+    const botStr = String(botInt);
+    const productInt = topInt * botInt;
+    const prodStr = String(productInt);
+
+    const numTop = topStr.length;
+    const numBot = botStr.length;
+    const totalCols = Math.max(prodStr.length + 1, numTop + 1, numBot + 1);
+
+    const topDigits = topStr.split("").map(Number);
+    const botDigits = botStr.split("").map(Number);
+
+    const steps = [];
+    let partialRows = Array.from({ length: numBot }, () => Array(totalCols).fill(null));
+    let placeholderFlags = Array.from({ length: numBot }, () => Array(totalCols).fill(false));
+    let multCarries = Array(totalCols).fill(null);
+    let addCarries = Array(totalCols).fill(null);
+    let finalDigits = Array(totalCols).fill(null);
+
+    const cloneGrid = (g) => g.map(r => [...r]);
+
+    for (let bIdx = numBot - 1; bIdx >= 0; bIdx--) {
+      const rowIdx = numBot - 1 - bIdx;
+      const bDigit = botDigits[bIdx];
+      multCarries = Array(totalCols).fill(null);
+
+      if (rowIdx > 0) {
+        for (let z = 0; z < rowIdx; z++) {
+          const col = totalCols - 1 - z;
+          partialRows[rowIdx][col] = 0;
+          placeholderFlags[rowIdx][col] = true;
+        }
+        steps.push({
+          pill: 3,
+          status: "Shift / Placeholder Zero",
+          main: `Place ${rowIdx} placeholder zero${rowIdx > 1 ? "s" : ""}`,
+          sub: `Align partial product for multiplier digit ${bDigit} (${rowIdx === 1 ? "tens" : "hundreds"} place).`,
+          highlightTopCol: null,
+          highlightBotCol: totalCols - 1 - rowIdx,
+          highlightResultCell: { row: rowIdx, col: totalCols - 1 },
+          highlightCarryCol: null,
+          highlightAddCol: null,
+          highlightFinalCol: null,
+          multCarries: [...multCarries],
+          addCarries: [...addCarries],
+          partialRows: cloneGrid(partialRows),
+          placeholderFlags: cloneGrid(placeholderFlags),
+          finalDigits: [...finalDigits],
+          done: false
+        });
+      }
+
+      let carry = 0;
+      for (let tIdx = numTop - 1; tIdx >= 0; tIdx--) {
+        const tDigit = topDigits[tIdx];
+        const topCol = totalCols - (numTop - tIdx);
+        const botCol = totalCols - (numBot - bIdx);
+        const writeCol = topCol - rowIdx;
+
+        const rawProd = bDigit * tDigit;
+        const total = rawProd + carry;
+        const writeDigit = total % 10;
+        const nextCarry = Math.floor(total / 10);
+
+        partialRows[rowIdx][writeCol] = writeDigit;
+
+        let mainText = carry > 0
+          ? `${bDigit} × ${tDigit} + ${carry} = ${total}`
+          : `${bDigit} × ${tDigit} = ${total}`;
+        let subText = `Write ${writeDigit} in the partial product row.`;
+
+        steps.push({
+          pill: 1,
+          status: "Multiply",
+          main: mainText,
+          sub: subText,
+          highlightTopCol: topCol,
+          highlightBotCol: botCol,
+          highlightResultCell: { row: rowIdx, col: writeCol },
+          highlightCarryCol: null,
+          highlightAddCol: null,
+          highlightFinalCol: null,
+          multCarries: [...multCarries],
+          addCarries: [...addCarries],
+          partialRows: cloneGrid(partialRows),
+          placeholderFlags: cloneGrid(placeholderFlags),
+          finalDigits: [...finalDigits],
+          done: false
+        });
+
+        if (nextCarry > 0) {
+          if (tIdx > 0) {
+            multCarries[topCol - 1] = nextCarry;
+            steps.push({
+              pill: 2,
+              status: "Carry",
+              main: `${bDigit} × ${tDigit}${carry > 0 ? " + " + carry : ""} = ${total} → carry over ${nextCarry}`,
+              sub: `Carry ${nextCarry} to the next column on the left.`,
+              highlightTopCol: topCol,
+              highlightBotCol: botCol,
+              highlightResultCell: { row: rowIdx, col: writeCol },
+              highlightCarryCol: topCol - 1,
+              highlightAddCol: null,
+              highlightFinalCol: null,
+              multCarries: [...multCarries],
+              addCarries: [...addCarries],
+              partialRows: cloneGrid(partialRows),
+              placeholderFlags: cloneGrid(placeholderFlags),
+              finalDigits: [...finalDigits],
+              done: false
+            });
+          } else {
+            partialRows[rowIdx][writeCol - 1] = nextCarry;
+            steps.push({
+              pill: 2,
+              status: "Carry",
+              main: `Bring down remaining ${nextCarry}`,
+              sub: `No more digits in multiplicand; write ${nextCarry} to the left.`,
+              highlightTopCol: topCol,
+              highlightBotCol: botCol,
+              highlightResultCell: { row: rowIdx, col: writeCol - 1 },
+              highlightCarryCol: null,
+              highlightAddCol: null,
+              highlightFinalCol: null,
+              multCarries: [...multCarries],
+              addCarries: [...addCarries],
+              partialRows: cloneGrid(partialRows),
+              placeholderFlags: cloneGrid(placeholderFlags),
+              finalDigits: [...finalDigits],
+              done: false
+            });
+          }
+        }
+        carry = nextCarry;
+      }
+    }
+
+    multCarries = Array(totalCols).fill(null);
+
+    if (numBot > 1) {
+      let addCarry = 0;
+      const leftmostFilledCol = (() => {
+        let minC = totalCols - 1;
+        for (let r = 0; r < numBot; r++) {
+          for (let c = 0; c < totalCols; c++) {
+            if (partialRows[r][c] !== null && c < minC) minC = c;
+          }
+        }
+        return minC;
+      })();
+
+      for (let c = totalCols - 1; c >= leftmostFilledCol; c--) {
+        let terms = [];
+        let colSum = 0;
+
+        if (addCarry > 0) {
+          terms.push(addCarry);
+          colSum += addCarry;
+        }
+
+        for (let r = 0; r < numBot; r++) {
+          if (partialRows[r][c] !== null) {
+            terms.push(partialRows[r][c]);
+            colSum += partialRows[r][c];
+          }
+        }
+
+        const digitOut = colSum % 10;
+        const nextAddCarry = Math.floor(colSum / 10);
+        finalDigits[c] = digitOut;
+
+        const expr = terms.join(" + ");
+        const subNote = nextAddCarry > 0
+          ? `Write ${digitOut} and carry ${nextAddCarry} to the next column.`
+          : `Write ${digitOut} in the final product.`;
+
+        steps.push({
+          pill: 4,
+          status: "Add Partial Products",
+          main: `Column sum: ${expr} = ${colSum}`,
+          sub: subNote,
+          highlightTopCol: null,
+          highlightBotCol: null,
+          highlightResultCell: null,
+          highlightCarryCol: null,
+          highlightAddCol: c,
+          highlightFinalCol: c,
+          multCarries: [...multCarries],
+          addCarries: [...addCarries],
+          partialRows: cloneGrid(partialRows),
+          placeholderFlags: cloneGrid(placeholderFlags),
+          finalDigits: [...finalDigits],
+          done: false
+        });
+
+        if (nextAddCarry > 0) {
+          if (c - 1 >= leftmostFilledCol) {
+            addCarries[c - 1] = nextAddCarry;
+          } else {
+            finalDigits[c - 1] = nextAddCarry;
+          }
+        }
+        addCarry = nextAddCarry;
+      }
+    } else {
+      for (let c = 0; c < totalCols; c++) {
+        finalDigits[c] = partialRows[0][c];
+      }
+    }
+
+    const dispTop = formatWithDecimal(topInt, topDec);
+    const dispBot = formatWithDecimal(botInt, botDec);
+    const dispProd = formatWithDecimal(productInt, topDec + botDec);
+
+    steps.push({
+      pill: 4,
+      status: "Complete",
+      main: `${dispTop} × ${dispBot} = ${dispProd}`,
+      sub: "All multiplication and addition steps are complete!",
+      highlightTopCol: null,
+      highlightBotCol: null,
+      highlightResultCell: null,
+      highlightCarryCol: null,
+      highlightAddCol: null,
+      highlightFinalCol: null,
+      multCarries: Array(totalCols).fill(null),
+      addCarries: Array(totalCols).fill(null),
+      partialRows: cloneGrid(partialRows),
+      placeholderFlags: cloneGrid(placeholderFlags),
+      finalDigits: [...finalDigits],
+      done: true
+    });
+
+    return { steps, totalCols, topStr, botStr, dispTop, dispBot, dispProd };
+  }
+
+  let currentProblemMeta = null;
+
+  function renderWorkspace(stepObj) {
+    const { totalCols, topStr, botStr, dispTop, dispBot, dispProd } = currentProblemMeta;
+    const numBot = botStr.length;
+
+    const topArr = Array(totalCols).fill("");
+    for (let i = 0; i < topStr.length; i++) {
+      topArr[totalCols - topStr.length + i] = topStr[i];
+    }
+
+    const botArr = Array(totalCols).fill("");
+    for (let i = 0; i < botStr.length; i++) {
+      botArr[totalCols - botStr.length + i] = botStr[i];
+    }
+    botArr[totalCols - Math.max(topStr.length, botStr.length) - 1] = "×";
+
+    const grid = document.createElement("div");
+    grid.className = "mult-grid";
+    grid.style.gridTemplateColumns = `repeat(${totalCols}, 42px)`;
+
+    // Row 0: Multiplication Carries
+    for (let c = 0; c < totalCols; c++) {
+      const cell = document.createElement("div");
+      cell.className = "cell carry-cell";
+      if (stepObj && stepObj.multCarries[c] !== null) {
+        cell.textContent = stepObj.multCarries[c];
+        if (stepObj.highlightCarryCol === c) {
+          cell.classList.add("highlight-carry");
+        }
+      }
+      grid.appendChild(cell);
+    }
+
+    // Row 1: Top Factor (Multiplicand)
+    for (let c = 0; c < totalCols; c++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.textContent = topArr[c];
+      if (stepObj && stepObj.highlightTopCol === c) {
+        cell.classList.add("highlight-top");
+      }
+      grid.appendChild(cell);
+    }
+
+    // Row 2: Bottom Factor (Multiplier)
+    for (let c = 0; c < totalCols; c++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.textContent = botArr[c];
+      if (stepObj && stepObj.highlightBotCol === c) {
+        cell.classList.add("highlight-bottom");
+      }
+      grid.appendChild(cell);
+    }
+
+    // Horizontal Line 1
+    const line1 = document.createElement("div");
+    line1.className = "grid-line";
+    line1.style.gridColumn = `1 / span ${totalCols}`;
+    grid.appendChild(line1);
+
+    // Addition Carries Row (if multiple partial products)
+    if (numBot > 1) {
+      for (let c = 0; c < totalCols; c++) {
+        const cell = document.createElement("div");
+        cell.className = "cell carry-add-cell";
+        if (stepObj && stepObj.addCarries[c] !== null) {
+          cell.textContent = stepObj.addCarries[c];
+        }
+        grid.appendChild(cell);
+      }
+    }
+
+    // Partial Product Rows
+    for (let r = 0; r < numBot; r++) {
+      for (let c = 0; c < totalCols; c++) {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        if (stepObj && stepObj.partialRows[r][c] !== null) {
+          cell.textContent = stepObj.partialRows[r][c];
+          if (stepObj.placeholderFlags[r][c]) {
+            cell.classList.add("placeholder-zero");
+          }
+          if (
+            stepObj.highlightResultCell &&
+            stepObj.highlightResultCell.row === r &&
+            stepObj.highlightResultCell.col === c
+          ) {
+            cell.classList.add("highlight-result");
+          }
+          if (stepObj.highlightAddCol === c) {
+            cell.classList.add("highlight-col");
+          }
+        }
+        grid.appendChild(cell);
+      }
+    }
+
+    // Final Sum Section (when multiplier has 2+ digits)
+    if (numBot > 1) {
+      const line2 = document.createElement("div");
+      line2.className = "grid-line";
+      line2.style.gridColumn = `1 / span ${totalCols}`;
+      grid.appendChild(line2);
+
+      for (let c = 0; c < totalCols; c++) {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        if (stepObj && stepObj.finalDigits[c] !== null) {
+          cell.textContent = stepObj.finalDigits[c];
+          if (stepObj.highlightFinalCol === c) {
+            cell.classList.add("highlight-result");
+          }
+        }
+        grid.appendChild(cell);
+      }
+    }
+
+    elWorkspace.innerHTML = "";
+    elWorkspace.appendChild(grid);
+
+    // Update UI text & pills
+    document.querySelectorAll(".step-pill").forEach(p => p.classList.remove("active"));
+
+    if (!stepObj) {
+      elArithStatus.textContent = "Ready";
+      elArithMain.textContent = "Press Solve";
+      elArithSub.textContent = "Watch each step of vertical multiplication animate on the right.";
+      elStepCounter.textContent = `Step 0 of ${state.steps.length}`;
+      elEquation.textContent = `${dispTop} × ${dispBot} = ?`;
+    } else {
+      const activePill = document.getElementById(`pill-${stepObj.pill}`);
+      if (activePill) activePill.classList.add("active");
+
+      elArithStatus.textContent = stepObj.status;
+      elArithMain.textContent = stepObj.main;
+      elArithSub.textContent = stepObj.sub;
+      elStepCounter.textContent = `Step ${state.currentStepIndex + 1} of ${state.steps.length}`;
+      elEquation.textContent = stepObj.done
+        ? `${dispTop} × ${dispBot} = ${dispProd}`
+        : `${dispTop} × ${dispBot} = ?`;
+    }
+
+    btnRw.disabled = state.currentStepIndex < 0;
+    btnFw.disabled = state.currentStepIndex >= state.steps.length - 1;
+  }
+
+  function stopAutoPlay() {
+    state.isPlaying = false;
+    if (state.timerId) {
+      clearTimeout(state.timerId);
+      state.timerId = null;
+    }
+    btnSolve.innerHTML = "&#9654; Solve";
+  }
+
+  function playNextStep() {
+    if (!state.isPlaying) return;
+    if (state.currentStepIndex < state.steps.length - 1) {
+      state.currentStepIndex++;
+      renderWorkspace(state.steps[state.currentStepIndex]);
+      const delay = Math.round(1100 / state.speed);
+      state.timerId = setTimeout(playNextStep, delay);
+    } else {
+      stopAutoPlay();
+    }
+  }
+
+  function initProblem(topInt, botInt, topDec = 0, botDec = 0) {
+    stopAutoPlay();
+    state.topNum = topInt;
+    state.botNum = botInt;
+    state.topDecimals = topDec;
+    state.botDecimals = botDec;
+
+    currentProblemMeta = buildSteps(topInt, botInt, topDec, botDec);
+    state.steps = currentProblemMeta.steps;
+    state.currentStepIndex = -1;
+    renderWorkspace(null);
+  }
+
+  function hasCarry(a, b) {
+    const aStr = String(a);
+    const bStr = String(b);
+    for (let i = bStr.length - 1; i >= 0; i--) {
+      let c = 0;
+      for (let j = aStr.length - 1; j >= 0; j--) {
+        const prod = Number(bStr[i]) * Number(aStr[j]) + c;
+        if (prod >= 10) return true;
+        c = Math.floor(prod / 10);
+      }
+    }
+    return false;
+  }
+
+  function generateRandomProblem() {
+    const dTop = Number(topDigitsSlider.value);
+    const dBot = Number(botDigitsSlider.value);
+    const wantZeros = chkZeros.checked;
+    const wantCarries = chkCarries.checked;
+    const wantDecimals = chkDecimals.checked;
+
+    const minTop = dTop === 1 ? 2 : Math.pow(10, dTop - 1);
+    const maxTop = Math.pow(10, dTop) - 1;
+    const minBot = dBot === 1 ? 2 : Math.pow(10, dBot - 1);
+    const maxBot = Math.pow(10, dBot) - 1;
+
+    let bestTop = minTop;
+    let bestBot = minBot;
+
+    for (let attempt = 0; attempt < 250; attempt++) {
+      let t = Math.floor(Math.random() * (maxTop - minTop + 1)) + minTop;
+      let b = Math.floor(Math.random() * (maxBot - minBot + 1)) + minBot;
+
+      if (wantZeros && dTop >= 3 && attempt < 150) {
+        let s = String(t).split("");
+        s[1] = "0";
+        t = Number(s.join(""));
+      }
+
+      const carriesPresent = hasCarry(t, b);
+      const zerosPresent = String(t).includes("0") || String(b).includes("0");
+
+      if (wantCarries && !carriesPresent) continue;
+      if (!wantCarries && carriesPresent) continue;
+      if (wantZeros && (dTop >= 2 || dBot >= 2) && !zerosPresent) continue;
+
+      bestTop = t;
+      bestBot = b;
+      break;
+    }
+
+    const topDec = wantDecimals && dTop >= 2 ? 1 : 0;
+    const botDec = wantDecimals && dBot >= 2 ? 1 : 0;
+
+    initProblem(bestTop, bestBot, topDec, botDec);
+  }
+
+  // Event Listeners
+  btnSolve.addEventListener("click", () => {
+    if (state.isPlaying) {
+      stopAutoPlay();
+      return;
+    }
+    if (state.currentStepIndex >= state.steps.length - 1) {
+      state.currentStepIndex = -1;
+    }
+    state.isPlaying = true;
+    btnSolve.innerHTML = "&#9208; Pause";
+    playNextStep();
+  });
+
+  btnFw.addEventListener("click", () => {
+    stopAutoPlay();
+    if (state.currentStepIndex < state.steps.length - 1) {
+      state.currentStepIndex++;
+      renderWorkspace(state.steps[state.currentStepIndex]);
+    }
+  });
+
+  btnRw.addEventListener("click", () => {
+    stopAutoPlay();
+    if (state.currentStepIndex > 0) {
+      state.currentStepIndex--;
+      renderWorkspace(state.steps[state.currentStepIndex]);
+    } else if (state.currentStepIndex === 0) {
+      state.currentStepIndex = -1;
+      renderWorkspace(null);
+    }
+  });
+
+  btnReset.addEventListener("click", () => {
+    stopAutoPlay();
+    state.currentStepIndex = -1;
+    renderWorkspace(null);
+  });
+
+  btnNew.addEventListener("click", () => {
+    customError.style.display = "none";
+    generateRandomProblem();
+  });
+
+  speedSlider.addEventListener("input", () => {
+    state.speed = parseFloat(speedSlider.value);
+    speedVal.textContent = `${state.speed.toFixed(2)}x`;
+  });
+
+  topDigitsSlider.addEventListener("input", () => {
+    topDigitsVal.textContent = topDigitsSlider.value;
+    generateRandomProblem();
+  });
+
+  botDigitsSlider.addEventListener("input", () => {
+    botDigitsVal.textContent = botDigitsSlider.value;
+    generateRandomProblem();
+  });
+
+  [chkZeros, chkCarries, chkDecimals].forEach(chk => {
+    chk.addEventListener("change", generateRandomProblem);
+  });
+
+  btnApply.addEventListener("click", () => {
+    const tVal = parseInt(customTopInput.value, 10);
+    const bVal = parseInt(customBotInput.value, 10);
+    if (
+      isNaN(tVal) || isNaN(bVal) ||
+      tVal < 1 || tVal > 9999 ||
+      bVal < 1 || bVal > 999
+    ) {
+      customError.style.display = "block";
+      return;
+    }
+    customError.style.display = "none";
+    initProblem(tVal, bVal, 0, 0);
+  });
+
+  // Initial load
+  initProblem(346, 27, 0, 0);
+</script>
+</body>
+</html>
