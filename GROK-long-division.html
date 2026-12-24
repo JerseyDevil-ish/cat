@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Long Division Animator (American Style)</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a2332;
+    --border: #2d3a4f;
+    --text: #e7ecf3;
+    --muted: #8b9bb4;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --success: #22c55e;
+    --highlight: #fbbf24;
+    --subtract: #f87171;
+    --bringdown: #60a5fa;
+    --quotient: #34d399;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    gap: 16px;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  .input-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .input-group label {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  input[type="text"], input[type="number"] {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 1rem;
+    width: 120px;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  }
+
+  input[type="number"] { width: 70px; }
+
+  input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+  }
+
+  .btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover { background: var(--accent-hover); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-secondary {
+    background: var(--border);
+  }
+  .btn-secondary:hover { background: #3d4f6a; }
+
+  .btn-danger {
+    background: #dc2626;
+  }
+  .btn-danger:hover { background: #b91c1c; }
+
+  .main {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+    max-width: 1100px;
+    flex-wrap: wrap;
+  }
+
+  .workspace {
+    flex: 1 1 420px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    min-height: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .sidebar {
+    flex: 0 1 320px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    max-height: 520px;
+    overflow-y: auto;
+  }
+
+  .sidebar h2 {
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .section-label {
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .controls-bar .section-label {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 0;
+  }
+
+  .step-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    opacity: 0.4;
+    transition: opacity 0.25s, border-color 0.25s;
+  }
+
+  .step-item.active {
+    opacity: 1;
+    border-color: var(--accent);
+  }
+
+  .step-item.done {
+    opacity: 0.85;
+  }
+
+  .step-item .step-num {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .step-item .op {
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    color: var(--highlight);
+  }
+
+  /* Long division visual */
+  .division-box {
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 1.35rem;
+    line-height: 1.35;
+    position: relative;
+    user-select: none;
+  }
+
+  .quotient-row {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 2px;
+    min-height: 1.4em;
+    height: 1.45em;
+    line-height: 1.45em;
+  }
+
+  .quotient-digit {
+    width: 1.1em;
+    text-align: center;
+    color: var(--quotient);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .quotient-digit.visible { opacity: 1; }
+
+  .quotient-digit.highlight,
+  .divisor-val.highlight,
+  .work-digit.highlight {
+    background: rgba(251, 191, 36, 0.25);
+    border-radius: 3px;
+  }
+
+  .divisor-val {
+    display: inline-block;
+    padding: 0 2px;
+  }
+
+  .sign-gutter {
+    width: 0.9em;
+    flex: 0 0 0.9em;
+  }
+
+  .dec-col {
+    width: 0.4em;
+    flex: 0 0 0.4em;
+    text-align: center;
+  }
+
+  .dec-col.quot-dec { color: var(--quotient); }
+  .dec-col.div-dec { color: var(--muted); }
+
+  .setup-row {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .divisor-cell {
+    padding-right: 8px;
+    text-align: right;
+    min-width: 2.5em;
+    line-height: 1.45em;
+  }
+
+  .bracket {
+    border-left: 2px solid var(--text);
+    border-top: 2px solid var(--text);
+    padding: 2px 4px 4px 4px;
+    position: relative;
+  }
+
+  .digit-row {
+    display: flex;
+    height: 1.45em;
+    line-height: 1.45em;
+  }
+
+  .digit {
+    width: 1.1em;
+    flex: 0 0 1.1em;
+    text-align: center;
+    position: relative;
+  }
+
+  .digit.highlight {
+    background: rgba(251, 191, 36, 0.25);
+    border-radius: 3px;
+  }
+
+  .digit.bringdown-src {
+    background: rgba(96, 165, 250, 0.25);
+    color: var(--bringdown);
+    border-radius: 3px;
+  }
+
+  .digit.faded { opacity: 0.35; }
+
+  .work-area {
+    margin-top: 0;
+    padding: 0 4px 0 6px;
+  }
+
+  .work-line {
+    display: flex;
+    position: relative;
+    height: 1.45em;
+    line-height: 1.45em;
+  }
+
+  .work-digit {
+    width: 1.1em;
+    flex: 0 0 1.1em;
+    text-align: center;
+    position: relative;
+  }
+
+  .work-digit.subtract { color: var(--subtract); }
+  .work-digit.product { color: var(--muted); }
+  .work-digit.remainder { color: var(--text); }
+  .work-digit.remainder.final-exact { color: var(--success); }
+  .work-digit.remainder.active-partial {
+    background: rgba(251, 191, 36, 0.18);
+    border-radius: 3px;
+  }
+  .work-digit.bringdown {
+    color: var(--bringdown);
+    font-weight: 600;
+  }
+  .work-digit.bringdown.drop-in {
+    animation: dropIn 0.35s ease-out;
+  }
+
+  .minus-sign {
+    position: absolute;
+    right: 100%;
+    top: 0;
+    width: 0.9em;
+    text-align: center;
+    color: var(--subtract);
+  }
+
+  .arrow-shaft {
+    position: relative;
+  }
+
+  .arrow-shaft::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-50%);
+    border-left: 1.5px dashed rgba(96, 165, 250, 0.35);
+  }
+
+  .arrow-shaft.active::after {
+    border-left-color: var(--bringdown);
+  }
+
+  .arrow-head {
+    position: relative;
+  }
+
+  .arrow-head::before {
+    content: '↓';
+    position: absolute;
+    top: -0.92em;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65em;
+    line-height: 1;
+    color: rgba(96, 165, 250, 0.45);
+    pointer-events: none;
+  }
+
+  .arrow-head.active::before {
+    color: var(--bringdown);
+  }
+
+  @keyframes dropIn {
+    0% { transform: translateY(-0.9em); opacity: 0.2; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  .underline-row {
+    display: flex;
+    height: 6px;
+    align-items: center;
+  }
+
+  .underline-cell {
+    width: 1.1em;
+    flex: 0 0 1.1em;
+    height: 100%;
+    position: relative;
+  }
+
+  .underline-cell.dec-col {
+    width: 0.4em;
+    flex: 0 0 0.4em;
+  }
+
+  .underline-cell.line::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 2px solid var(--text);
+  }
+
+  .underline {
+    border-bottom: 2px solid var(--text);
+    margin: 1px 0;
+  }
+
+  .status {
+    margin-top: 18px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-align: center;
+    min-height: 1.4em;
+  }
+
+  .status strong { color: var(--text); }
+
+  .progress {
+    width: 100%;
+    max-width: 1100px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  .hint {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+    max-width: 700px;
+  }
+
+  .section-panel {
+    width: 100%;
+    max-width: 1100px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+  }
+
+  .section-panel .section-label {
+    margin-bottom: 14px;
+  }
+
+  .settings-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    align-items: center;
+  }
+
+  .setting-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .setting-item select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .setting-item select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+  }
+
+  .setting-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.88rem;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .setting-check input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .settings-msg {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: var(--highlight);
+    min-height: 1.2em;
+  }
+
+  .final-split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .final-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .final-col-heading {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .answer-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .answer-title {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .answer-value {
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 1.25rem;
+    color: var(--quotient);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-height: 1.8em;
+    padding-top: 2px;
+  }
+
+  .answer-value.problem-val {
+    color: var(--text);
+  }
+
+  .prob-bracket {
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  .pb-divisor {
+    padding-right: 6px;
+  }
+
+  .pb-dividend {
+    border-left: 2px solid var(--text);
+    border-top: 2px solid var(--text);
+    padding: 2px 6px 2px 6px;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.05;
+    font-size: 0.85em;
+    vertical-align: middle;
+  }
+
+  .frac .num {
+    border-bottom: 1.5px solid var(--quotient);
+    padding: 0 3px 1px;
+  }
+
+  .frac .den {
+    padding: 1px 3px 0;
+  }
+
+  .frac.prob-frac {
+    font-size: 1rem;
+  }
+
+  .frac.prob-frac .num {
+    border-bottom-color: var(--text);
+    padding: 0 6px 2px;
+  }
+
+  .frac.prob-frac .den {
+    padding: 2px 6px 0;
+  }
+
+  .repeat-bar {
+    text-decoration: overline;
+    text-decoration-thickness: 1.5px;
+  }
+
+  @media (max-width: 700px) {
+    .division-box { font-size: 1.1rem; }
+    input[type="text"] { width: 90px; }
+  }
+</style>
+</head>
+<body>
+  <h1>Long Division Animator</h1>
+  <p class="hint">American-style long division · Step through the algorithm · Watch the arithmetic on the side</p>
+
+  <div class="controls-bar">
+    <h2 class="section-label">Section 1: Controls</h2>
+    <div class="input-group">
+      <label for="dividend">Dividend</label>
+      <input type="text" id="dividend" value="1575" maxlength="12">
+    </div>
+    <div class="input-group">
+      <label for="divisor">Divisor</label>
+      <input type="text" id="divisor" value="25" maxlength="8">
+    </div>
+    <div class="input-group">
+      <label for="decimals">Decimal places</label>
+      <input type="number" id="decimals" value="0" min="0" max="8">
+    </div>
+    <button class="btn" id="btn-load">Load Problem</button>
+    <button class="btn btn-secondary" id="btn-prev" title="Previous step">◀ Prev</button>
+    <button class="btn" id="btn-play" title="Play / Pause">▶ Play</button>
+    <button class="btn btn-secondary" id="btn-next" title="Next step">Next ▶</button>
+    <button class="btn btn-danger" id="btn-reset">Reset</button>
+  </div>
+
+  <div class="progress"><div class="progress-bar" id="progress"></div></div>
+
+  <div class="main">
+    <div class="workspace">
+      <h2 class="section-label">Section 2: Long Division Animation</h2>
+      <div class="division-box" id="division-visual"></div>
+      <div class="status" id="status">Enter a problem and press Load, or use the default.</div>
+    </div>
+    <div class="sidebar">
+      <h2>Section 3: Arithmetic Steps</h2>
+      <ul class="step-list" id="step-list"></ul>
+    </div>
+  </div>
+
+  <div class="section-panel">
+    <h2 class="section-label">Section 4: Settings</h2>
+    <div class="settings-grid">
+      <div class="setting-item">
+        <label for="set-dividend-digits">Dividend digits</label>
+        <select id="set-dividend-digits">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4" selected>4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+        </select>
+      </div>
+      <div class="setting-item">
+        <label for="set-divisor-digits">Divisor digits</label>
+        <select id="set-divisor-digits">
+          <option value="1">1</option>
+          <option value="2" selected>2</option>
+          <option value="3">3</option>
+        </select>
+      </div>
+      <div class="setting-item">
+        <label for="set-remainder">Remainder</label>
+        <select id="set-remainder">
+          <option value="any">Any</option>
+          <option value="none">No remainder</option>
+          <option value="yes">With remainder</option>
+        </select>
+      </div>
+      <div class="setting-item">
+        <label for="set-decimals">Decimals</label>
+        <select id="set-decimals">
+          <option value="0" selected>Off (0)</option>
+          <option value="1">1 decimal</option>
+          <option value="2">2 decimals</option>
+          <option value="3">3 decimals</option>
+          <option value="4">4 decimals</option>
+        </select>
+      </div>
+      <label class="setting-check" for="set-zero-quot">
+        <input type="checkbox" id="set-zero-quot">
+        Zeros in the quotient
+      </label>
+      <label class="setting-check" for="set-double-zero-quot">
+        <input type="checkbox" id="set-double-zero-quot">
+        2 sequential zeros in the quotient
+      </label>
+      <button class="btn" id="btn-generate">Generate Problem</button>
+    </div>
+    <div class="settings-msg" id="settings-msg"></div>
+  </div>
+
+  <div class="section-panel">
+    <h2 class="section-label">Section 5: Final Answer</h2>
+    <div class="final-split">
+      <div class="final-col">
+        <div class="final-col-heading">Problem</div>
+        <div class="answer-card">
+          <div class="answer-title">Long Division Bracket</div>
+          <div class="answer-value problem-val" id="prob-bracket">—</div>
+        </div>
+        <div class="answer-card">
+          <div class="answer-title">Fraction</div>
+          <div class="answer-value problem-val" id="prob-fraction">—</div>
+        </div>
+      </div>
+      <div class="final-col">
+        <div class="final-col-heading">Solution</div>
+        <div class="answer-card">
+          <div class="answer-title" id="ans-number-title">Whole or Decimal Number</div>
+          <div class="answer-value" id="ans-number">—</div>
+        </div>
+        <div class="answer-card">
+          <div class="answer-title">Whole Number &amp; R Remainder</div>
+          <div class="answer-value" id="ans-remainder">—</div>
+        </div>
+        <div class="answer-card">
+          <div class="answer-title">Mixed Number</div>
+          <div class="answer-value" id="ans-mixed">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  // ---------- State ----------
+  let steps = [];          // array of step objects
+  let current = -1;        // current step index (-1 = initial setup only)
+  let playing = false;
+  let playTimer = null;
+  let dividendStr = '';
+  let divisorNum = 0;
+  let decimalPlaces = 0;
+
+  // ---------- DOM ----------
+  const $ = id => document.getElementById(id);
+  const visual = $('division-visual');
+  const stepList = $('step-list');
+  const status = $('status');
+  const progress = $('progress');
+  const btnPlay = $('btn-play');
+  const btnPrev = $('btn-prev');
+  const btnNext = $('btn-next');
+
+  // ---------- Helpers ----------
+  function parseNumber(str) {
+    str = String(str).trim().replace(/,/g, '');
+    if (!/^-?\d*\.?\d+$/.test(str) || str === '' || str === '.') return null;
+    return str;
+  }
+
+  function stripLeadingZeros(s) {
+    if (s.includes('.')) {
+      const [a, b] = s.split('.');
+      return (a.replace(/^0+/, '') || '0') + '.' + b;
+    }
+    return s.replace(/^0+/, '') || '0';
+  }
+
+  // ---------- Core long-division step generator ----------
+  function generateSteps(divStr, divr, decimals) {
+    // Work with integer arithmetic by scaling
+    const scale = Math.pow(10, decimals);
+    let dividend = parseFloat(divStr);
+    if (isNaN(dividend) || isNaN(divr) || divr === 0) return null;
+
+    // Represent dividend as integer string of digits (no decimal point)
+    let pureDiv = divStr.replace('.', '');
+    const origDecimalPos = divStr.includes('.') ? divStr.indexOf('.') : divStr.length;
+    // After removing decimal, the number of integer digits is origDecimalPos
+    // We will append extra zeros for desired decimal places in quotient
+
+    // Better approach: work entirely with big integers via strings
+    // dividend digits (no point), divisor as number (assume small)
+
+    const divisor = Math.abs(divr);
+    if (divisor === 0 || !Number.isFinite(divisor)) return null;
+
+    // Build working dividend string: integer part + fractional part + extra zeros
+    let intPart = '', fracPart = '';
+    if (divStr.includes('.')) {
+      [intPart, fracPart] = divStr.split('.');
+    } else {
+      intPart = divStr;
+    }
+    intPart = intPart.replace(/^-/, '') || '0';
+    fracPart = (fracPart || '').replace(/0+$/, '');
+
+    // Total digits after "decimal point" we will produce
+    const extraZeros = Math.max(0, decimals - fracPart.length);
+    const workingDigits = (intPart + fracPart + '0'.repeat(extraZeros)).replace(/^0+/, '') || '0';
+    // Position of the decimal point in the working digit string (after intPart length)
+    const pointAfter = intPart.replace(/^0+/, '').length || (intPart === '0' ? 1 : intPart.length);
+    // Actually keep original length of intPart (including leading zeros? no)
+    // Simpler classic method:
+
+    // Classic school algorithm using digit array
+    const digits = workingDigits.split('').map(Number);
+    const result = {
+      quotientDigits: [],
+      remainder: 0,
+      steps: []
+    };
+
+    let currentValue = 0;
+    let digitIndex = 0;
+    let started = false; // have we placed a non-zero quotient digit yet?
+    let quotient = [];
+    let workLines = []; // for visualization
+    let positions = []; // where each quotient digit sits
+
+    // We need to know how many integer digits the quotient will have
+    // Approximate: length of workingDigits - length of divisor digits + 1
+    const divLen = String(Math.floor(divisor)).length;
+
+    // Generate steps
+    const allSteps = [];
+
+    // Step 0: setup
+    allSteps.push({
+      type: 'setup',
+      message: `Set up ${divStr} ÷ ${divr}`,
+      arithmetic: `Problem: ${divStr} ÷ ${divr}`,
+      quotientSoFar: '',
+      currentPartial: '',
+      product: null,
+      subtract: null,
+      bringDown: null,
+      remainder: null,
+      highlightFrom: 0,
+      highlightTo: -1,
+      digitPos: -1
+    });
+
+    let partial = 0;
+    let qDigits = [];
+    let usedDigits = 0;
+    let firstNonZero = false;
+    let decimalInserted = false;
+    const totalQuotientDigits = digits.length - (divLen - 1); // rough
+    // We will process one digit at a time
+
+    // Prepend enough leading zeros conceptually by starting partial = 0
+    for (let i = 0; i < digits.length; i++) {
+      partial = partial * 10 + digits[i];
+      usedDigits++;
+
+      // Decide if we should place a quotient digit
+      // We place a digit once we have enough digits or after we started
+      const canDivide = partial >= divisor || firstNonZero || i === digits.length - 1;
+
+      if (!canDivide && !firstNonZero) {
+        // Still building the first partial – no quotient digit yet
+        allSteps.push({
+          type: 'build',
+          message: `Bring down ${digits[i]} → current value ${partial}`,
+          arithmetic: `Current: ${partial} (need ≥ ${divisor})`,
+          quotientSoFar: qDigits.join(''),
+          currentPartial: String(partial),
+          product: null,
+          subtract: null,
+          bringDown: digits[i],
+          remainder: partial,
+          highlightFrom: 0,
+          highlightTo: i,
+          digitPos: -1,
+          partialValue: partial
+        });
+        continue;
+      }
+
+      // Now we can find how many times divisor goes into partial
+      const qDigit = Math.floor(partial / divisor);
+      const product = qDigit * divisor;
+      const newRem = partial - product;
+
+      if (qDigit > 0 || firstNonZero) firstNonZero = true;
+
+      // Only record non-leading-zero digits, but we still need positions for alignment
+      // For visualization we keep every digit after the first placement opportunity
+      qDigits.push(qDigit);
+
+      const step = {
+        type: 'divide',
+        message: `${divisor} goes into ${partial} ${qDigit} time${qDigit === 1 ? '' : 's'}`,
+        arithmetic: `${partial} ÷ ${divisor} = ${qDigit}`,
+        quotientSoFar: qDigits.join(''),
+        currentPartial: String(partial),
+        product: product,
+        subtract: product,
+        bringDown: null,
+        remainder: newRem,
+        highlightFrom: Math.max(0, i - String(partial).length + 1),
+        highlightTo: i,
+        digitPos: qDigits.length - 1,
+        partialValue: partial,
+        qDigit: qDigit
+      };
+      allSteps.push(step);
+
+      // Multiplication step
+      allSteps.push({
+        type: 'multiply',
+        message: `Multiply: ${qDigit} × ${divisor} = ${product}`,
+        arithmetic: `${qDigit} × ${divisor} = ${product}`,
+        quotientSoFar: qDigits.join(''),
+        currentPartial: String(partial),
+        product: product,
+        subtract: null,
+        bringDown: null,
+        remainder: null,
+        highlightFrom: step.highlightFrom,
+        highlightTo: i,
+        digitPos: qDigits.length - 1,
+        partialValue: partial,
+        qDigit: qDigit
+      });
+
+      // Subtract step
+      allSteps.push({
+        type: 'subtract',
+        message: `Subtract: ${partial} − ${product} = ${newRem}`,
+        arithmetic: `${partial} − ${product} = ${newRem}`,
+        quotientSoFar: qDigits.join(''),
+        currentPartial: String(partial),
+        product: product,
+        subtract: product,
+        bringDown: null,
+        remainder: newRem,
+        highlightFrom: step.highlightFrom,
+        highlightTo: i,
+        digitPos: qDigits.length - 1,
+        partialValue: partial,
+        qDigit: qDigit
+      });
+
+      partial = newRem;
+
+      // Bring down next digit if any
+      if (i < digits.length - 1) {
+        const nextD = digits[i + 1];
+        // The bring-down is shown in the next iteration's build, but we can preview
+      }
+    }
+
+    // Final remainder
+    const finalRem = partial;
+    allSteps.push({
+      type: 'done',
+      message: finalRem === 0
+        ? `Done. Quotient = ${formatQuotient(qDigits, pointAfter, decimals)}`
+        : `Done. Quotient = ${formatQuotient(qDigits, pointAfter, decimals)}, Remainder = ${finalRem}`,
+      arithmetic: finalRem === 0
+        ? `Exact division. Quotient = ${formatQuotient(qDigits, pointAfter, decimals)}`
+        : `Quotient = ${formatQuotient(qDigits, pointAfter, decimals)}, R = ${finalRem}`,
+      quotientSoFar: qDigits.join(''),
+      currentPartial: '',
+      product: null,
+      subtract: null,
+      bringDown: null,
+      remainder: finalRem,
+      highlightFrom: 0,
+      highlightTo: digits.length - 1,
+      digitPos: qDigits.length - 1,
+      final: true,
+      qDigits: qDigits,
+      pointAfter: pointAfter
+    });
+
+    return {
+      steps: allSteps,
+      digits: digits,
+      divisor: divisor,
+      originalDividend: divStr,
+      originalDivisor: divr,
+      qDigits: qDigits,
+      pointAfter: pointAfter,
+      decimals: decimals,
+      workingDigits: workingDigits
+    };
+  }
+
+  function formatQuotient(qDigits, pointAfter, decimals) {
+    // Reconstruct with decimal point
+    // The first (pointAfter - something) digits are before decimal
+    // Actually because we may have leading zeros in qDigits we need care
+    let s = qDigits.join('').replace(/^0+/, '') || '0';
+    // For simplicity when decimals requested we force the point
+    if (decimals > 0) {
+      // Assume the algorithm produced enough digits
+      const intLen = Math.max(1, s.length - decimals);
+      // Better: use the known scale
+      const num = qDigits.reduce((a, d) => a * 10 + d, 0);
+      const scaled = num / Math.pow(10, decimals);
+      return scaled.toFixed(decimals).replace(/\.?0+$/, match => match.startsWith('.') ? '' : match) || '0';
+    }
+    return s;
+  }
+
+  // ---------- Improved, more faithful school algorithm ----------
+  function generateStepsV2(divStr, divr, decimals) {
+    const divisor = Math.abs(Number(divr));
+    if (!Number.isFinite(divisor) || divisor === 0) return null;
+
+    // Normalize dividend string
+    let s = String(divStr).trim().replace(/,/g, '');
+    if (!/^-?\d*\.?\d+$/.test(s)) return null;
+    const negative = s.startsWith('-');
+    if (negative) s = s.slice(1);
+
+    let [intPart, fracPart = ''] = s.split('.');
+    intPart = intPart.replace(/^0+/, '') || '0';
+    fracPart = fracPart.replace(/0+$/, '');
+
+    // Working digit string = integer + fractional + extra zeros for requested places
+    const extra = Math.max(0, decimals - fracPart.length);
+    const allDigitsStr = intPart + fracPart + '0'.repeat(extra);
+    const digits = allDigitsStr.split('').map(Number);
+
+    // Where the decimal point sits relative to the digit array (after this many digits)
+    const decimalIndex = intPart.length; // point is after this many digits of the original int+frac
+
+    // Quotient will have a decimal point after (decimalIndex - divisor integer length + 1) roughly,
+    // but we track it by counting how many digits we have processed past the original decimal.
+
+    const steps = [];
+    const qDigits = []; // each {digit, isAfterDecimal}
+    const rounds = []; // stacked American long-division history
+    let partial = 0;
+    let started = false;
+    let processed = 0; // number of dividend digits consumed
+
+    // Setup
+    steps.push({
+      type: 'setup',
+      msg: `Set up the problem: ${divStr} ÷ ${divr}`,
+      arith: `${divStr} ÷ ${divr}`,
+      partial: null,
+      qDigit: null,
+      product: null,
+      remainder: null,
+      bring: null,
+      qSoFar: '',
+      highlightEnd: -1,
+      showProduct: false,
+      showSubtract: false
+    });
+
+    for (let i = 0; i < digits.length; i++) {
+      const prevRem = partial;
+      partial = partial * 10 + digits[i];
+      processed = i + 1;
+
+      const pastDecimal = i >= decimalIndex;
+      // We place a quotient digit when partial >= divisor or we have already started
+      // (or we are forced at the end)
+      const placeDigit = partial >= divisor || started || i === digits.length - 1;
+
+      if (!placeDigit) {
+        steps.push({
+          type: 'bring',
+          msg: `Look at the first ${processed} digit${processed > 1 ? 's' : ''}: ${partial}`,
+          arith: `${partial} < ${divisor} → need more digits`,
+          partial: partial,
+          qDigit: null,
+          product: null,
+          remainder: partial,
+          bring: digits[i],
+          qSoFar: qDigits.map(d => d.d).join(''),
+          highlightEnd: i,
+          showProduct: false,
+          showSubtract: false
+        });
+        continue;
+      }
+
+      const round = {
+        index: rounds.length,
+        endCol: i,
+        afterDec: pastDecimal,
+        partial: partial,
+        prevRem: rounds.length > 0 ? prevRem : null,
+        broughtDigit: rounds.length > 0 ? digits[i] : null,
+        broughtCol: rounds.length > 0 ? i : null,
+        partialStepIdx: null,
+        quotStepIdx: null,
+        multStepIdx: null,
+        subStepIdx: null,
+        qd: null,
+        product: null,
+        remainder: null
+      };
+
+      // Explicit bring-down step for every round after the first
+      if (rounds.length > 0) {
+        round.partialStepIdx = steps.length;
+        steps.push({
+          type: 'bringdown',
+          msg: `Bring down ${digits[i]} next to ${prevRem} → ${partial}`,
+          arith: `Bring down ${digits[i]} → ${partial}`,
+          partial: partial,
+          qDigit: null,
+          product: null,
+          remainder: null,
+          bring: digits[i],
+          bringCol: i,
+          qSoFar: qDigits.map(d => d.d).join(''),
+          highlightEnd: i,
+          showProduct: false,
+          showSubtract: false,
+          roundIndex: round.index
+        });
+      }
+
+      const qd = Math.floor(partial / divisor);
+      const prod = qd * divisor;
+      const rem = partial - prod;
+
+      if (qd !== 0 || started) started = true;
+
+      // Record quotient digit (even leading zeros after start)
+      qDigits.push({ d: qd, afterDec: pastDecimal, col: i });
+      round.qd = qd;
+      round.product = prod;
+      round.remainder = rem;
+
+      // 1. Determine quotient digit
+      round.quotStepIdx = steps.length;
+      steps.push({
+        type: 'quot',
+        msg: `${divisor} goes into ${partial} exactly ${qd} time${qd === 1 ? '' : 's'}`,
+        arith: `${partial} ÷ ${divisor} = ${qd}`,
+        partial: partial,
+        qDigit: qd,
+        product: null,
+        remainder: null,
+        bring: null,
+        qSoFar: qDigits.map(d => d.d).join(''),
+        highlightEnd: i,
+        showProduct: false,
+        showSubtract: false,
+        qIndex: qDigits.length - 1,
+        roundIndex: round.index
+      });
+
+      // 2. Multiply
+      round.multStepIdx = steps.length;
+      steps.push({
+        type: 'mult',
+        msg: `Multiply ${qd} × ${divisor} = ${prod}`,
+        arith: `${qd} × ${divisor} = ${prod}`,
+        partial: partial,
+        qDigit: qd,
+        product: prod,
+        remainder: null,
+        bring: null,
+        qSoFar: qDigits.map(d => d.d).join(''),
+        highlightEnd: i,
+        showProduct: true,
+        showSubtract: false,
+        qIndex: qDigits.length - 1,
+        roundIndex: round.index
+      });
+
+      // 3. Subtract
+      round.subStepIdx = steps.length;
+      steps.push({
+        type: 'sub',
+        msg: `Subtract ${partial} − ${prod} = ${rem}`,
+        arith: `${partial} − ${prod} = ${rem}`,
+        partial: partial,
+        qDigit: qd,
+        product: prod,
+        remainder: rem,
+        bring: null,
+        qSoFar: qDigits.map(d => d.d).join(''),
+        highlightEnd: i,
+        showProduct: true,
+        showSubtract: true,
+        qIndex: qDigits.length - 1,
+        roundIndex: round.index
+      });
+
+      rounds.push(round);
+      partial = rem;
+    }
+
+    // Build final quotient string with decimal point
+    let qStr = '';
+    let insertedPoint = false;
+    // Find first non-zero
+    let leading = true;
+    for (let k = 0; k < qDigits.length; k++) {
+      const { d, afterDec } = qDigits[k];
+      if (afterDec && !insertedPoint) {
+        if (qStr === '' || qStr === '0') qStr = '0';
+        qStr += '.';
+        insertedPoint = true;
+        leading = false;
+      }
+      if (leading && d === 0 && !afterDec) continue;
+      leading = false;
+      qStr += d;
+    }
+    if (qStr === '' || qStr === '.') qStr = '0';
+    if (decimals > 0 && !qStr.includes('.')) {
+      // force trailing zeros if needed – rare
+    }
+
+    const finalRem = partial;
+    steps.push({
+      type: 'done',
+      msg: finalRem === 0
+        ? `Finished. Quotient = ${qStr}`
+        : `Finished. Quotient = ${qStr}, Remainder = ${finalRem}`,
+      arith: finalRem === 0
+        ? `Exact: ${divStr} ÷ ${divr} = ${qStr}`
+        : `${divStr} ÷ ${divr} = ${qStr} R ${finalRem}`,
+      partial: null,
+      qDigit: null,
+      product: null,
+      remainder: finalRem,
+      bring: null,
+      qSoFar: qStr,
+      highlightEnd: digits.length - 1,
+      showProduct: false,
+      showSubtract: false,
+      final: true,
+      qStr: qStr
+    });
+
+    return {
+      steps,
+      rounds,
+      digits,
+      divisor,
+      dividendStr: divStr,
+      divisorStr: String(divr),
+      qDigits,
+      decimalIndex,
+      qStr,
+      finalRem
+    };
+  }
+
+  // ---------- Rendering ----------
+  function renderVisual(data, stepIdx) {
+    if (!data) {
+      visual.innerHTML = '';
+      return;
+    }
+
+    const activeIdx = stepIdx >= 0 ? stepIdx : 0;
+    const step = data.steps[activeIdx];
+    const digits = data.digits;
+    const rounds = data.rounds;
+    const divrStr = String(data.divisor);
+    const hasDecimal = data.decimalIndex < digits.length;
+
+    // Map quotient digits placed up to activeIdx by dividend column
+    const qByCol = {};
+    let hasRevealedAfterDec = false;
+    let hasRevealedIntNonZero = false;
+    for (const r of rounds) {
+      if (activeIdx >= r.quotStepIdx) {
+        qByCol[r.endCol] = r.qd;
+        if (r.afterDec) hasRevealedAfterDec = true;
+        else if (r.qd !== 0) hasRevealedIntNonZero = true;
+      }
+    }
+    // Show a leading 0 before the decimal point when quotient < 1
+    if (hasDecimal && hasRevealedAfterDec && !hasRevealedIntNonZero && data.decimalIndex > 0) {
+      if (qByCol[data.decimalIndex - 1] === undefined) {
+        qByCol[data.decimalIndex - 1] = 0;
+      }
+    }
+
+    // Determine active arithmetic step highlights
+    const activeRound =
+      step.roundIndex !== undefined && step.roundIndex !== null
+        ? rounds[step.roundIndex]
+        : null;
+    const activeQuotCol =
+      activeRound && (step.type === 'quot' || step.type === 'mult')
+        ? activeRound.endCol
+        : null;
+    const highlightDivisor = step.type === 'quot' || step.type === 'mult';
+
+    // Build quotient row aligned over dividend columns
+    let qRowHtml = '<div class="digit-row" style="padding:0 4px 0 6px;margin-bottom:2px">';
+    qRowHtml += '<span class="sign-gutter"></span>';
+    for (let i = 0; i < digits.length; i++) {
+      if (hasDecimal && i === data.decimalIndex) {
+        qRowHtml += `<span class="dec-col quot-dec">${hasRevealedAfterDec ? '.' : ''}</span>`;
+      }
+      const qd = qByCol[i];
+      let cls = qd !== undefined ? 'quotient-digit visible' : 'quotient-digit';
+      if (qd !== undefined && i === activeQuotCol) cls += ' highlight';
+      qRowHtml += `<span class="${cls}">${qd !== undefined ? qd : ''}</span>`;
+    }
+    qRowHtml += '</div>';
+
+    // Determine dividend highlights
+    const divRowClasses = (i) => {
+      if (step.type === 'bringdown' && i === step.bringCol) return 'digit bringdown-src';
+      if (step.type === 'bring' && i <= step.highlightEnd) return 'digit highlight';
+      if ((step.type === 'quot' || step.type === 'sub') && step.roundIndex === 0 && i <= step.highlightEnd) return 'digit highlight';
+      return 'digit';
+    };
+
+    // Build dividend row inside bracket
+    let divRowHtml = '<div class="digit-row">';
+    divRowHtml += '<span class="sign-gutter"></span>';
+    for (let i = 0; i < digits.length; i++) {
+      if (hasDecimal && i === data.decimalIndex) {
+        divRowHtml += '<span class="dec-col div-dec">.</span>';
+      }
+      divRowHtml += `<span class="${divRowClasses(i)}">${digits[i]}</span>`;
+    }
+    divRowHtml += '</div>';
+
+    // Helper: which future bring-down columns have an active/past arrow shaft on round `r`
+    const getShaftCols = (targetRoundIdx) => {
+      const cols = new Map(); // col -> isActive
+      for (let k = targetRoundIdx; k < rounds.length; k++) {
+        const rk = rounds[k];
+        if (rk.broughtCol === null) continue;
+        if (activeIdx >= rk.partialStepIdx) {
+          cols.set(rk.broughtCol, step.type === 'bringdown' && step.roundIndex === k);
+        }
+      }
+      return cols;
+    };
+
+    // Helper to build one aligned work row
+    const buildWorkRow = (cellMap, shaftCols, extraClasses = {}) => {
+      let html = '<div class="work-line"><span class="sign-gutter"></span>';
+      for (let i = 0; i < digits.length; i++) {
+        if (hasDecimal && i === data.decimalIndex) {
+          html += '<span class="dec-col"></span>';
+        }
+        const entry = cellMap.get(i);
+        const clsList = ['work-digit'];
+        if (entry && entry.cls) clsList.push(entry.cls);
+        if (extraClasses[i]) clsList.push(extraClasses[i]);
+        if (!entry && shaftCols && shaftCols.has(i)) {
+          clsList.push('arrow-shaft');
+          if (shaftCols.get(i)) clsList.push('active');
+        }
+        let inner = entry ? entry.ch : '';
+        if (entry && entry.minus) {
+          inner = `<span class="minus-sign">−</span>${inner}`;
+        }
+        html += `<span class="${clsList.join(' ')}">${inner}</span>`;
+      }
+      html += '</div>';
+      return html;
+    };
+
+    // Helper to build one aligned underline row
+    const buildUnderlineRow = (startCol, endCol, shaftCols) => {
+      let html = '<div class="underline-row"><span class="sign-gutter"></span>';
+      for (let i = 0; i < digits.length; i++) {
+        if (hasDecimal && i === data.decimalIndex) {
+          const decLine = startCol < data.decimalIndex && endCol >= data.decimalIndex;
+          html += `<span class="underline-cell dec-col${decLine ? ' line' : ''}"></span>`;
+        }
+        const clsList = ['underline-cell'];
+        if (i >= startCol && i <= endCol) clsList.push('line');
+        if (shaftCols && shaftCols.has(i)) {
+          clsList.push('arrow-shaft');
+          if (shaftCols.get(i)) clsList.push('active');
+        }
+        html += `<span class="${clsList.join(' ')}"></span>`;
+      }
+      html += '</div>';
+      return html;
+    };
+
+    // Build stacked work area keeping every arithmetic step and bring-down
+    let workHtml = '<div class="work-area">';
+
+    for (let rIdx = 0; rIdx < rounds.length; rIdx++) {
+      const r = rounds[rIdx];
+      const nextR = rIdx + 1 < rounds.length ? rounds[rIdx + 1] : null;
+
+      // Product + underline (appears on mult step and stays visible; minus sign only on sub step onward)
+      if (activeIdx >= r.multStepIdx) {
+        const prodStr = String(r.product);
+        const prodStart = r.endCol - prodStr.length + 1;
+        const prodCells = new Map();
+        const isProdHighlighted =
+          (step.type === 'mult' || step.type === 'sub') && step.roundIndex === rIdx;
+        for (let k = 0; k < prodStr.length; k++) {
+          prodCells.set(prodStart + k, {
+            ch: prodStr[k],
+            cls: isProdHighlighted ? 'product highlight' : 'product',
+            minus: k === 0 && activeIdx >= r.subStepIdx
+          });
+        }
+        // Arrows for any bring-down landing AFTER this round (nextR and beyond)
+        const shaftCols = getShaftCols(rIdx + 1);
+        workHtml += buildWorkRow(prodCells, shaftCols);
+
+        // Compute underline span to cover both partial above and product
+        let prevPartialStart = r.endCol - String(r.partial).length + 1;
+        if (rIdx > 0 && r.prevRem !== null) {
+          prevPartialStart = Math.min(prevPartialStart, (r.endCol - 1) - String(r.prevRem).length + 1);
+        }
+        const lineStart = Math.max(0, Math.min(prevPartialStart, prodStart));
+        workHtml += buildUnderlineRow(lineStart, r.endCol, shaftCols);
+      }
+
+      // Remainder + optional brought-down digit (appears on sub step and stays visible)
+      if (activeIdx >= r.subStepIdx) {
+        const remStr = String(r.remainder);
+        const remStart = r.endCol - remStr.length + 1;
+        const remCells = new Map();
+        const isFinalRemRow = !nextR;
+        const isCurrentSubRem = step.type === 'sub' && step.roundIndex === rIdx;
+        const isNextPartialActive =
+          nextR &&
+          (step.type === 'quot' || step.type === 'sub') &&
+          step.roundIndex === nextR.index;
+
+        for (let k = 0; k < remStr.length; k++) {
+          let cls = 'remainder';
+          if (isFinalRemRow && step.type === 'done' && r.remainder === 0) {
+            cls += ' final-exact';
+          } else if (isCurrentSubRem) {
+            cls += ' highlight';
+          } else if (isNextPartialActive) {
+            cls += ' highlight';
+          }
+          remCells.set(remStart + k, { ch: remStr[k], cls });
+        }
+
+        const extraClasses = {};
+        if (nextR && activeIdx >= nextR.partialStepIdx) {
+          const isJustBrought = step.type === 'bringdown' && step.roundIndex === nextR.index;
+          let bdCls = 'bringdown';
+          if (isJustBrought) bdCls += ' drop-in';
+          if (isNextPartialActive) bdCls += ' highlight';
+          remCells.set(nextR.broughtCol, { ch: nextR.broughtDigit, cls: bdCls });
+          extraClasses[nextR.broughtCol] = isJustBrought ? 'arrow-head active' : 'arrow-head';
+        }
+
+        // Arrows for any bring-down landing AFTER nextR (rIdx + 2 and beyond)
+        const remShaftCols = getShaftCols(rIdx + 2);
+        workHtml += buildWorkRow(remCells, remShaftCols, extraClasses);
+      }
+    }
+
+    // Current partial indicator only while still building the initial partial
+    if (step.type === 'bring' || (step.type === 'quot' && step.roundIndex === 0)) {
+      workHtml += `<div style="margin-top:8px;padding-left:0.9em;font-size:0.85rem;color:var(--muted)">Current: <span style="color:var(--highlight)">${step.partial}</span></div>`;
+    }
+
+    workHtml += '</div>';
+
+    // Assemble full classic stacked grid with aligned quotient above bracket
+    const divrHtml = `<span class="divisor-val${highlightDivisor ? ' highlight' : ''}">${divrStr}</span>`;
+    const visualHtml =
+      '<div class="setup-row">' +
+        `<div class="divisor-cell" style="margin-top:calc(1.45em + 6px)">${divrHtml}</div>` +
+        '<div>' +
+          qRowHtml +
+          '<div class="bracket">' + divRowHtml + '</div>' +
+          workHtml +
+        '</div>' +
+      '</div>';
+
+    visual.innerHTML = visualHtml;
+  }
+
+  function renderSidebar(data, stepIdx) {
+    stepList.innerHTML = '';
+    if (!data) return;
+
+    const total = data.steps.length;
+    data.steps.forEach((s, idx) => {
+      const li = document.createElement('li');
+      li.className = 'step-item';
+      if (idx < stepIdx) li.classList.add('done');
+      if (idx === stepIdx) li.classList.add('active');
+
+      li.innerHTML = `<div class="step-num">Step ${idx + 1} of ${total}</div><div>${s.msg}</div><div class="op">${s.arith}</div>`;
+      stepList.appendChild(li);
+    });
+
+    // Scroll active into view
+    const active = stepList.querySelector('.active');
+    if (active) active.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  // ---------- Exact Final Answer Formatting (Section 5) ----------
+  function bigAbs(n) { return n < 0n ? -n : n; }
+  function bigGcd(a, b) {
+    a = bigAbs(a);
+    b = bigAbs(b);
+    while (b !== 0n) {
+      const t = a % b;
+      a = b;
+      b = t;
+    }
+    return a;
+  }
+
+  function parseToScaledBigInt(str) {
+    let s = String(str).trim().replace(/,/g, '');
+    const neg = s.startsWith('-');
+    if (neg) s = s.slice(1);
+    const parts = s.split('.');
+    const intP = parts[0] || '0';
+    const fracP = parts[1] || '';
+    const digits = intP + fracP;
+    const val = BigInt(digits || '0');
+    return { val: neg ? -val : val, scale: fracP.length };
+  }
+
+  function formatScaledDecimal(n, scale) {
+    if (scale <= 0) return n.toString();
+    const neg = n < 0n;
+    const absStr = bigAbs(n).toString().padStart(scale + 1, '0');
+    const intPart = absStr.slice(0, absStr.length - scale);
+    const fracPart = absStr.slice(absStr.length - scale).replace(/0+$/, '');
+    const res = fracPart ? `${intPart}.${fracPart}` : intPart;
+    return (neg && res !== '0' ? '-' : '') + res;
+  }
+
+  function computeExactDecimal(num, den, maxDigits = 12) {
+    const intPart = num / den;
+    let rem = num % den;
+    if (rem === 0n) return { intPart: intPart.toString(), nonRepeat: '', repeat: '', exact: true };
+
+    const seen = new Map();
+    let fracDigits = '';
+    while (rem !== 0n && fracDigits.length < maxDigits) {
+      if (seen.has(rem)) {
+        const start = seen.get(rem);
+        return {
+          intPart: intPart.toString(),
+          nonRepeat: fracDigits.slice(0, start),
+          repeat: fracDigits.slice(start),
+          exact: true
+        };
+      }
+      seen.set(rem, fracDigits.length);
+      rem *= 10n;
+      const d = rem / den;
+      fracDigits += d.toString();
+      rem %= den;
+    }
+
+    if (rem === 0n) {
+      return { intPart: intPart.toString(), nonRepeat: fracDigits, repeat: '', exact: true };
+    }
+    return { intPart: intPart.toString(), nonRepeat: fracDigits, repeat: '', exact: false };
+  }
+
+  function renderFinalAnswers(data) {
+    const probBracket = $('prob-bracket');
+    const probFrac = $('prob-fraction');
+    const ansNumTitle = $('ans-number-title');
+    const ansNum = $('ans-number');
+    const ansRem = $('ans-remainder');
+    const ansMix = $('ans-mixed');
+    if (!probBracket || !probFrac || !ansNumTitle || !ansNum || !ansRem || !ansMix) return;
+
+    if (!data) {
+      probBracket.textContent = '—';
+      probFrac.textContent = '—';
+      ansNumTitle.textContent = 'Whole or Decimal Number';
+      ansNum.textContent = '—';
+      ansRem.textContent = '—';
+      ansMix.textContent = '—';
+      return;
+    }
+
+    // Left column: Problem (long division bracket + fraction)
+    probBracket.innerHTML =
+      `<span class="prob-bracket"><span class="pb-divisor">${data.divisorStr}</span><span class="pb-dividend">${data.dividendStr}</span></span>`;
+    probFrac.innerHTML =
+      `<span class="frac prob-frac"><span class="num">${data.dividendStr}</span><span class="den">${data.divisorStr}</span></span>`;
+
+    const pDiv = parseToScaledBigInt(data.dividendStr);
+    const pDivr = parseToScaledBigInt(data.divisorStr);
+    if (pDivr.val === 0n) return;
+
+    const scale = Math.max(pDiv.scale, pDivr.scale);
+    const rawNum = pDiv.val * (10n ** BigInt(scale - pDiv.scale));
+    const rawDen = pDivr.val * (10n ** BigInt(scale - pDivr.scale));
+    const isNeg = (rawNum < 0n) !== (rawDen < 0n);
+    const absNum = bigAbs(rawNum);
+    const absDen = bigAbs(rawDen);
+
+    const whole = absNum / absDen;
+    const remScaled = absNum % absDen;
+    const sign = isNeg && absNum !== 0n ? '-' : '';
+    const decPlaces = Math.max(0, Math.min(8, parseInt($('decimals').value, 10) || 0));
+
+    // Right 1: Whole Number or Decimal Number (with repetend overbar when repeating)
+    const decInfo = computeExactDecimal(absNum, absDen, Math.max(64, decPlaces + 12));
+    if (remScaled === 0n) {
+      ansNumTitle.textContent = 'Whole Number';
+      ansNum.textContent = `${sign}${whole}`;
+    } else if (decInfo.repeat) {
+      ansNumTitle.textContent = 'Decimal Number';
+      ansNum.innerHTML = `${sign}${decInfo.intPart}.${decInfo.nonRepeat}<span class="repeat-bar">${decInfo.repeat}</span>`;
+    } else if (decInfo.exact) {
+      ansNumTitle.textContent = 'Decimal Number';
+      ansNum.textContent = `${sign}${decInfo.intPart}.${decInfo.nonRepeat}`;
+    } else {
+      ansNumTitle.textContent = 'Decimal Number';
+      ansNum.textContent = `${sign}${decInfo.intPart}.${decInfo.nonRepeat}…`;
+    }
+
+    // Right 2: Whole Number & R Remainder
+    const remDisplay = formatScaledDecimal(remScaled, scale);
+    ansRem.textContent = `${sign}${whole} R ${remDisplay}`;
+
+    // Right 3: Mixed Number (simplified fraction)
+    if (remScaled === 0n) {
+      ansMix.textContent = `${sign}${whole}`;
+    } else {
+      const g = bigGcd(remScaled, absDen);
+      const simpNum = remScaled / g;
+      const simpDen = absDen / g;
+      const fracHtml = `<span class="frac"><span class="num">${simpNum}</span><span class="den">${simpDen}</span></span>`;
+      ansMix.innerHTML = whole === 0n
+        ? `${sign}${fracHtml}`
+        : `${sign}${whole} ${fracHtml}`;
+    }
+  }
+
+  // ---------- Problem Generator (Section 4) ----------
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function hasInternalZero(qStr) {
+    return /^[1-9]\d*0\d*[1-9]$/.test(qStr) || /^[1-9]\d*0$/.test(qStr);
+  }
+
+  function hasDoubleInternalZero(qStr) {
+    return /^[1-9]\d*00\d*[1-9]$/.test(qStr) || /^[1-9]\d*00$/.test(qStr);
+  }
+
+  function generateFromSettings() {
+    const msgEl = $('settings-msg');
+    msgEl.textContent = '';
+
+    const dDigits = parseInt($('set-dividend-digits').value, 10);
+    const rDigits = parseInt($('set-divisor-digits').value, 10);
+    const remMode = $('set-remainder').value; // 'any' | 'none' | 'yes'
+    const dec = parseInt($('set-decimals').value, 10) || 0;
+    const wantDoubleZero = $('set-double-zero-quot').checked;
+    const wantZero = $('set-zero-quot').checked || wantDoubleZero;
+
+    const divMin = Math.pow(10, dDigits - 1);
+    const divMax = Math.pow(10, dDigits) - 1;
+    const divrMin = rDigits === 1 ? 2 : Math.pow(10, rDigits - 1);
+    const divrMax = Math.pow(10, rDigits) - 1;
+
+    if (divMax < divrMin) {
+      msgEl.textContent = 'Dividend digits should be at least equal to divisor digits.';
+      return;
+    }
+
+    const qMatch = (q) => {
+      const qs = String(q);
+      if (wantDoubleZero) return hasDoubleInternalZero(qs);
+      if (wantZero) return hasInternalZero(qs);
+      return true;
+    };
+
+    const qStrictMatch = (q) => {
+      const qs = String(q);
+      if (wantDoubleZero) return /[1-9]\d*00\d*[1-9]/.test(qs);
+      if (wantZero) return /[1-9]\d*0\d*[1-9]/.test(qs);
+      return true;
+    };
+
+    // Prefer constructing matching quotients directly when zeros are required
+    const tryConstruct = (strict) => {
+      for (let attempt = 0; attempt < 250; attempt++) {
+        const divisor = randInt(divrMin, divrMax);
+        const qMin = Math.max(1, Math.ceil(divMin / divisor));
+        const qMax = Math.floor(divMax / divisor);
+        if (qMin > qMax) continue;
+
+        let q = null;
+        if (!wantZero) {
+          q = randInt(qMin, qMax);
+        } else {
+          const minLen = String(qMin).length;
+          const maxLen = String(qMax).length;
+          const zLen = wantDoubleZero ? 2 : 1;
+          const neededLen = strict ? zLen + 2 : zLen + 1;
+          if (maxLen < neededLen) continue;
+
+          const targetLen = randInt(Math.max(minLen, neededLen), maxLen);
+          const chars = [];
+          for (let i = 0; i < targetLen; i++) {
+            chars.push(String(i === 0 ? randInt(1, 9) : randInt(0, 9)));
+          }
+          const maxPos = strict ? targetLen - zLen - 1 : targetLen - zLen;
+          if (maxPos < 1) continue;
+          const pos = randInt(1, maxPos);
+          for (let z = 0; z < zLen; z++) chars[pos + z] = '0';
+          if (strict && chars[targetLen - 1] === '0') {
+            chars[targetLen - 1] = String(randInt(1, 9));
+          }
+          const cand = parseInt(chars.join(''), 10);
+          if (cand >= qMin && cand <= qMax) q = cand;
+        }
+
+        if (q === null) continue;
+        if (strict ? !qStrictMatch(q) : !qMatch(q)) continue;
+
+        let rem = 0;
+        if (remMode === 'yes') {
+          rem = randInt(1, divisor - 1);
+        } else if (remMode === 'any' && dec > 0) {
+          rem = randInt(1, divisor - 1);
+        } else if (remMode === 'any' && Math.random() < 0.5) {
+          rem = randInt(1, divisor - 1);
+        }
+
+        const dividend = q * divisor + rem;
+        if (dividend >= divMin && dividend <= divMax) {
+          return { dividend, divisor, dec };
+        }
+      }
+      return null;
+    };
+
+    const result = tryConstruct(true) || (wantZero ? tryConstruct(false) : null);
+    if (!result) {
+      msgEl.textContent = wantDoubleZero
+        ? 'Could not fit 2 sequential zeros in the quotient with those digit counts. Try increasing dividend digits or decreasing divisor digits.'
+        : wantZero
+          ? 'Could not fit a zero in the quotient with those digit counts. Try increasing dividend digits or decreasing divisor digits.'
+          : 'Could not generate a problem with those settings. Try adjusting the digit counts.';
+      return;
+    }
+
+    $('dividend').value = String(result.dividend);
+    $('divisor').value = String(result.divisor);
+    $('decimals').value = String(result.dec);
+    loadProblem();
+  }
+
+  function updateUI() {
+    const data = window._divData;
+    if (!data) {
+      status.textContent = 'Load a problem to begin.';
+      progress.style.width = '0%';
+      btnPrev.disabled = true;
+      btnNext.disabled = true;
+      btnPlay.disabled = true;
+      renderFinalAnswers(null);
+      return;
+    }
+
+    const total = data.steps.length;
+    const pct = total <= 1 ? 100 : Math.round(((current + 1) / total) * 100);
+    progress.style.width = pct + '%';
+
+    renderVisual(data, current);
+    renderSidebar(data, current);
+    renderFinalAnswers(data);
+
+    if (current < 0) {
+      status.innerHTML = 'Ready. Press <strong>Next</strong> or <strong>Play</strong>.';
+    } else {
+      const s = data.steps[current];
+      status.innerHTML = s.msg;
+    }
+
+    btnPrev.disabled = current <= 0;
+    btnNext.disabled = current >= total - 1;
+    btnPlay.disabled = false;
+    btnPlay.textContent = playing ? '⏸ Pause' : '▶ Play';
+  }
+
+  // ---------- Controls ----------
+  function loadProblem() {
+    stopPlay();
+    const dStr = parseNumber($('dividend').value);
+    const rStr = parseNumber($('divisor').value);
+    const dec = Math.max(0, Math.min(8, parseInt($('decimals').value, 10) || 0));
+
+    if (dStr === null || rStr === null) {
+      status.textContent = 'Please enter valid numbers.';
+      return;
+    }
+    const rNum = Number(rStr);
+    if (rNum === 0) {
+      status.textContent = 'Divisor cannot be zero.';
+      return;
+    }
+
+    const data = generateStepsV2(dStr, rNum, dec);
+    if (!data) {
+      status.textContent = 'Could not generate steps.';
+      return;
+    }
+
+    window._divData = data;
+    current = 0; // show setup
+    updateUI();
+  }
+
+  function nextStep() {
+    const data = window._divData;
+    if (!data) return;
+    if (current < data.steps.length - 1) {
+      current++;
+      updateUI();
+    } else {
+      stopPlay();
+    }
+  }
+
+  function prevStep() {
+    stopPlay();
+    if (current > 0) {
+      current--;
+      updateUI();
+    }
+  }
+
+  function resetSteps() {
+    stopPlay();
+    current = 0;
+    updateUI();
+  }
+
+  function stopPlay() {
+    playing = false;
+    if (playTimer) {
+      clearInterval(playTimer);
+      playTimer = null;
+    }
+    btnPlay.textContent = '▶ Play';
+  }
+
+  function togglePlay() {
+    if (!window._divData) return;
+    if (playing) {
+      stopPlay();
+      return;
+    }
+    playing = true;
+    btnPlay.textContent = '⏸ Pause';
+    // If already at end, restart
+    if (current >= window._divData.steps.length - 1) {
+      current = 0;
+      updateUI();
+    }
+    playTimer = setInterval(() => {
+      nextStep();
+      if (current >= window._divData.steps.length - 1) stopPlay();
+    }, 1400);
+  }
+
+  // ---------- Wire up ----------
+  $('btn-load').addEventListener('click', loadProblem);
+  $('btn-next').addEventListener('click', () => { stopPlay(); nextStep(); });
+  $('btn-prev').addEventListener('click', prevStep);
+  $('btn-reset').addEventListener('click', resetSteps);
+  $('btn-play').addEventListener('click', togglePlay);
+
+  // Enter key in inputs
+  ['dividend', 'divisor', 'decimals'].forEach(id => {
+    $(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') loadProblem();
+    });
+  });
+
+  // Section 4 Settings wiring
+  $('btn-generate').addEventListener('click', generateFromSettings);
+  $('set-double-zero-quot').addEventListener('change', e => {
+    if (e.target.checked) $('set-zero-quot').checked = true;
+  });
+  $('set-decimals').addEventListener('change', e => {
+    $('decimals').value = e.target.value;
+    loadProblem();
+  });
+  $('decimals').addEventListener('change', e => {
+    const v = Math.max(0, Math.min(4, parseInt(e.target.value, 10) || 0));
+    $('set-decimals').value = String(v);
+  });
+
+  // Initial load
+  loadProblem();
+})();
+</script>
+</body>
+</html>
