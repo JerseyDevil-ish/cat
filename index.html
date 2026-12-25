@@ -93,6 +93,50 @@
       line-height: 1.6;
     }
 
+    .welcome {
+      display: inline-block;
+      margin-bottom: 0.6rem;
+      color: var(--accent-1);
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: welcomeIn 0.7s 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+                 welcomeGlow 2.8s 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes welcomeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes welcomeGlow {
+      from { text-shadow: 0 0 0 rgba(56, 189, 248, 0); }
+      to { text-shadow: 0 0 18px rgba(56, 189, 248, 0.75); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .welcome,
+      header,
+      .card,
+      .bg-glow {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+
+      .card,
+      .card:hover,
+      .icon-box,
+      .arrow {
+        transition: none;
+      }
+    }
+
     /* Grid Layout */
     .grid {
       display: grid;
@@ -190,6 +234,7 @@
   <div class="bg-glow glow-2"></div>
 
   <header>
+    <div class="welcome" aria-label="Welcome back Catarina">Welcome back Catarina</div>
     <h1>Interactive Math Modules</h1>
     <p>Select a lesson or practice tool below to explore step-by-step visualizations and interactive exercises.</p>
   </header>
